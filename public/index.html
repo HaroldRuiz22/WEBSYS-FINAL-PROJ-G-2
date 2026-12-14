@@ -514,6 +514,7 @@ button.pc-btn{border:0;font-family:inherit;cursor:pointer}
 /* ===== Admin (login, control panel, add/edit) ===== */
 .admin-btn{order:5;margin-left:auto;margin-right:18px;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border:1px solid #c4c4c4;border-radius:100px;background:#fff;color:var(--blue);font-size:14px;font-weight:600;transition:transform .3s var(--ease),border-color .25s,background .25s}
 .admin-btn:hover{border-color:var(--blue);background:#eef5fc;transform:translateY(-2px)}
+.static-demo #adminBtn{display:none!important} /* view-only demo: no admin on GitHub Pages */
 .admin-btn svg{width:18px;height:18px;flex:0 0 18px}
 html.ad-lock,html.ad-lock body{overflow:hidden}
 .ad-overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;overflow:auto;animation:fadeIn .25s ease}
@@ -1463,8 +1464,23 @@ const API = {
     return data;
   }
 };
+/* Static demo mode (GitHub Pages): there is no backend, so listings are read from data/accommodations.json
+   and the admin features are hidden. It switches on automatically on *.github.io, or when the server has
+   no /api (404/405). Everywhere else the site keeps using the Express + MySQL API as before. */
+const STATIC_DATA_URL="data/accommodations.json";
+let STATIC_MODE=/\.github\.io$/i.test(location.hostname);
 async function loadAccommodations(){
-  const list=await API.call("GET","/api/accommodations");
+  let list;
+  if(!STATIC_MODE){
+    try{ list=await API.call("GET","/api/accommodations"); }
+    catch(err){ if(err.status!==404&&err.status!==405) throw err; STATIC_MODE=true; }
+  }
+  if(STATIC_MODE){
+    let res; try{ res=await fetch(STATIC_DATA_URL,{cache:"no-cache"}); }catch(_){ throw new Error("Can't load "+STATIC_DATA_URL); }
+    if(!res.ok) throw new Error("Can't load "+STATIC_DATA_URL+" ("+res.status+")");
+    list=await res.json();
+  }
+  if(STATIC_MODE) document.documentElement.classList.add("static-demo");
   ACCOMMODATIONS.splice(0,ACCOMMODATIONS.length,...list);
 }
 const appReady=loadAccommodations().then(()=>true).catch(err=>{ console.error(err); return false; });
@@ -1472,7 +1488,7 @@ function showLoadError(){
   if(document.getElementById("loadErr")) return;
   const d=document.createElement("div"); d.id="loadErr"; d.setAttribute("role","alert");
   d.style.cssText="margin:16px auto;max-width:720px;padding:14px 18px;border-radius:12px;background:#fdecea;color:#7a1c14;font:500 15px/1.4 'DM Sans',system-ui,sans-serif;text-align:center";
-  d.textContent="We couldn\u2019t load the listings from the server. Please make sure the backend is running (npm start), then refresh this page.";
+  d.textContent=STATIC_MODE?"We couldn\u2019t load the listings. Please check your connection and refresh this page.":"We couldn\u2019t load the listings from the server. Please make sure the backend is running (npm start), then refresh this page.";
   document.body.prepend(d);
 }
 

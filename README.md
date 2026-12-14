@@ -291,3 +291,18 @@ Four tables, defined in `db/schema.sql`:
 | Starting data | `db/seed-data.json` |
 | System architecture diagram | Section 2 of this README (add a diagram image to the repo if required) |
 | Other supporting documents | _add links here (proposal, user manual, slides)_ |
+
+
+---
+
+## Static demo on GitHub Pages (view-only)
+
+The same `public/index.html` also runs without the backend. On GitHub Pages (or any host with no `/api`) it reads the listings from `public/data/accommodations.json`, and the **Admin** button is hidden. Browsing, search, filters, sorting, details, photos, maps, favorites and compare all work. Admin login, adding/editing listings and photo uploads do **not** (they need the Express + MySQL server).
+
+**Publish it**
+1. Push this repo to GitHub (the `.github/workflows/pages.yml` workflow is included).
+2. In the repo go to **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Push to `main` (or run the workflow from the **Actions** tab). The site appears at `https://<your-username>.github.io/<repo-name>/`.
+
+**Keep the demo in sync with your database**
+Run `npm run export-static` (needs MySQL running and `.env` filled in), then commit and push `public/data/accommodations.json`. Photos uploaded through the admin panel live in `public/assets/uploads/`, which is git-ignored, so commit them too if you want them to show on the demo.

@@ -8,7 +8,8 @@
     "start": "node server.js",
     "setup": "node scripts/setup.js",
     "setup:reset": "node scripts/setup.js --reset",
-    "create-admin": "node scripts/create-admin.js"
+    "create-admin": "node scripts/create-admin.js",
+    "export-static": "node scripts/export-static.js"
   },
   "engines": { "node": ">=18" },
   "dependencies": {
