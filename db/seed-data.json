@@ -1,0 +1,435 @@
+[
+  {
+    "id": 1,
+    "name": "Altaroca Mountain Resort",
+    "type": "Resort",
+    "price": 3300,
+    "address": "Bankers Village III, 15 Purok Sampaguita Brgy, Taktak Rd, Antipolo, Rizal",
+    "img": "altaroca.jpg",
+    "description": "Altaroca Mountain Resort sits in the breezy hills of Antipolo along Taktak Road, Bankers Village, Brgy. Sta. Cruz, close to Hinulugang Taktak and within walking distance of Robinsons Place Antipolo. It is a hillside retreat with about 35 rooms, including family rooms, and it is also a popular events place for weddings, debuts, seminars and team buildings.\n\nGuests may enjoy three outdoor pools, one of which is reserved for children, or dine at Kouzina Bar & Resto, which serves Filipino dishes with a view of the pools. Free Wi-Fi and parking are available, and the front desk is open 24 hours. Check-in is from 2:00 PM and check-out is around noon.",
+    "amenities": [
+      "Free Wi-Fi",
+      "Free parking",
+      "3 outdoor pools",
+      "Children's pool",
+      "Bar & restaurant",
+      "24-hour front desk",
+      "Family rooms",
+      "Events & function venue"
+    ],
+    "rating": 4.5,
+    "phone": "+63 917 704 2636",
+    "facebook": "https://www.facebook.com/AltarocaResortAntipolo",
+    "updated": "2026-11-15",
+    "photos": [
+      "altaroca-pool.jpg",
+      "altaroca-room.jpg",
+      "altaroca-bath.jpg",
+      "altaroca-pool2.jpg",
+      "altaroca-render.jpg"
+    ],
+    "info": {
+      "ci": "2:00 PM",
+      "co": "around noon",
+      "rules": [
+        "Free parking on site"
+      ],
+      "near": [
+        "Robinsons Place Antipolo (walking distance)",
+        "Hinulugang Taktak"
+      ],
+      "best": [
+        "Families",
+        "Events"
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "name": "LeBlanc Hotel and Resort",
+    "type": "Hotel",
+    "price": 4231,
+    "address": "3 Taktak Rd, Antipolo, 1870 Rizal",
+    "img": "leblanc.jpg",
+    "description": "LeBlanc Hotel and Resort is located at 3 Taktak Road, Brgy. Dela Paz, a short walk from Robinsons Place Antipolo and a few minutes from Ynares Center. The hotel opened in 2017 and is well regarded as a wedding and events venue, with several meeting rooms and function spaces.\n\nFacilities include an outdoor pool with a children’s pool, The Bistro restaurant (local and international dishes), free parking and Wi-Fi in public areas. An airport shuttle is available for a fee. Breakfast is not included in the room rate and pets are not allowed. Check-in is from 2:00 PM and check-out is at noon.",
+    "amenities": [
+      "Outdoor pool",
+      "Children's pool",
+      "Restaurant (The Bistro)",
+      "Free parking",
+      "Free Wi-Fi (public areas)",
+      "Meeting rooms & function spaces",
+      "Airport shuttle (fee)"
+    ],
+    "rating": 4,
+    "phone": "",
+    "facebook": "https://www.facebook.com/LeBlancPhilippines",
+    "updated": "2026-11-15",
+    "photos": [
+      "leblanc-facade.jpg",
+      "leblanc-pool.jpg",
+      "leblanc-room.jpg",
+      "leblanc-restaurant.jpg",
+      "leblanc-pool2.jpg"
+    ],
+    "info": {
+      "ci": "2:00 PM",
+      "co": "12:00 PM",
+      "rules": [
+        "Pets are not allowed",
+        "Breakfast not included in the room rate"
+      ],
+      "near": [
+        "Robinsons Place Antipolo (short walk)",
+        "Ynares Center"
+      ],
+      "best": [
+        "Weddings",
+        "Events",
+        "Families"
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "name": "Luljetta's Garden Suites",
+    "type": "Hotel",
+    "price": 3000,
+    "address": "Loreland Road, San Roque, Antipolo, 1870 Rizal",
+    "img": "luljettas.jpg",
+    "description": "Luljetta’s Garden Suites is part of Luljetta’s Place Hanging Gardens Spa, built along the Antipolo ridges in Sitio Loreland, Brgy. San Roque. The property looks out over Laguna de Bay, Antipolo and Metro Manila and is designed around rest, relaxation and wellness.\n\nIt is a small property of around 10 garden suites, with two outdoor pools, a children’s pool, a restaurant and spa services on the grounds. Free parking is available and pets are accepted for an additional fee. Breakfast is not included. Check-in is from 2:00 PM and check-out is at noon.",
+    "amenities": [
+      "2 outdoor pools",
+      "Children's pool",
+      "Restaurant",
+      "Spa services",
+      "Free parking",
+      "Pets allowed (extra fee)",
+      "Lake & city views"
+    ],
+    "rating": 4.5,
+    "phone": "",
+    "facebook": "https://www.facebook.com/luljettasgardensuites",
+    "updated": "2026-11-15",
+    "photos": [
+      "luljettas-springs.jpg",
+      "luljettas-pool.jpg",
+      "luljettas-room1.jpg",
+      "luljettas-room2.jpg",
+      "luljettas-hillpool.jpg"
+    ],
+    "info": {
+      "ci": "2:00 PM",
+      "co": "12:00 PM",
+      "rules": [
+        "Pets allowed for an extra fee",
+        "Breakfast not included"
+      ],
+      "near": [
+        "Views of Laguna de Bay and Metro Manila"
+      ],
+      "best": [
+        "Couples",
+        "Relaxation"
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "name": "Date and Dine Residences",
+    "type": "Resort",
+    "price": 3000,
+    "address": "Begonia Drive, Beverly Hills Subdivision, 7th Ave, Antipolo, 1870 Rizal",
+    "img": "dateanddine.jpg",
+    "description": "Date and Dine Residences is found in the Beverly Hills Subdivision, 7th Avenue corner Begonia Drive, and serves as a peaceful retreat for couples and families. Guests commend its food for its taste, portion size and value.\n\nThe property offers air-conditioned rooms, a swimming pool, an on-site restaurant with breakfast, and parking. Pets are not allowed. Check-in is from 1:00 PM and check-out is at noon. Please note that the property has many stairs, and it may therefore be unsuitable for elderly guests or those with limited mobility.",
+    "amenities": [
+      "Air-conditioned rooms",
+      "Swimming pool",
+      "Restaurant",
+      "Breakfast",
+      "Parking"
+    ],
+    "rating": 4,
+    "phone": "",
+    "facebook": "https://www.facebook.com/profile.php?id=100064115973945",
+    "updated": "2026-11-15",
+    "photos": [
+      "dateanddine-poolside.jpg",
+      "dateanddine-dining.jpg",
+      "dateanddine-exterior.jpg",
+      "dateanddine-room1.jpg",
+      "dateanddine-room2.jpg"
+    ],
+    "info": {
+      "ci": "1:00 PM",
+      "co": "12:00 PM",
+      "rules": [
+        "Pets are not allowed",
+        "Many stairs, which may not suit elderly guests or guests with limited mobility"
+      ],
+      "near": [
+        "Beverly Hills Subdivision"
+      ],
+      "best": [
+        "Couples",
+        "Families"
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "name": "RedDoorz",
+    "type": "Inn",
+    "price": 1500,
+    "address": "Marikina-Infanta Hwy, Antipolo, 1870 Rizal",
+    "img": "reddoorz.jpg",
+    "description": "RedDoorz is a budget-friendly stay along Marikina-Infanta Highway in Antipolo, aimed at travelers who want a clean, simple and affordable room. It is a practical option for guests who are traveling through or exploring the city on a limited budget.\n\nAmenities, room types and house rules can differ between RedDoorz branches, so please confirm details such as breakfast, parking and check-in time with the property before booking.",
+    "amenities": [],
+    "rating": 3.5,
+    "phone": "",
+    "facebook": "https://www.facebook.com/RedDoorzstaycationhotel",
+    "updated": "2026-11-15",
+    "photos": [
+      "reddoorz-building.jpg",
+      "reddoorz-room.jpg",
+      "reddoorz-twin.jpg",
+      "reddoorz-suite.jpg",
+      "reddoorz-bath.jpg"
+    ],
+    "info": {
+      "best": [
+        "Budget travelers"
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "name": "Palette Gems Hotel",
+    "type": "Hotel",
+    "price": 2500,
+    "address": "7 L. Sumulong Memorial Circle, Antipolo, 1870 Rizal",
+    "img": "palettegems.jpg",
+    "description": "Palette Gems Hotel and Conference Center is at 7 L. Sumulong Memorial Circle, within walking distance of Boso-Boso Church (about 13 minutes), Ynares Center (about 14 minutes) and Robinsons Place Antipolo (about 19 minutes). Fast-food and casual restaurants such as Jollibee, Max’s and Burger King are only a minute or two away on foot.\n\nThe hotel has around 54 rooms, an on-site restaurant, a 24-hour fitness center, a business center and conference facilities, which makes it suitable for both leisure and business stays. Free Wi-Fi and free parking are included and the front desk is open 24 hours. There is no swimming pool and pets are not allowed. Check-in is from 2:00 PM and check-out is at noon.",
+    "amenities": [
+      "Free Wi-Fi",
+      "Free parking",
+      "Restaurant",
+      "24-hour fitness center",
+      "Business center",
+      "Conference facilities",
+      "24-hour front desk"
+    ],
+    "rating": 4,
+    "phone": "",
+    "facebook": "https://www.facebook.com/GEMSHOTELANTIPOLO",
+    "updated": "2026-11-15",
+    "photos": [
+      "palettegems-building.jpg",
+      "palettegems-entrance.jpg",
+      "palettegems-lobby.jpg",
+      "palettegems-room.jpg",
+      "palettegems-suite.jpg"
+    ],
+    "info": {
+      "ci": "2:00 PM",
+      "co": "12:00 PM",
+      "rules": [
+        "Pets are not allowed",
+        "No swimming pool"
+      ],
+      "near": [
+        "Boso-Boso Church (about 13 min walk)",
+        "Ynares Center (about 14 min walk)",
+        "Robinsons Place Antipolo (about 19 min walk)"
+      ],
+      "best": [
+        "Business",
+        "Short stays"
+      ]
+    }
+  },
+  {
+    "id": 7,
+    "name": "OYO 588 Sunrock Resort",
+    "type": "Resort",
+    "price": 1600,
+    "address": "6 Marigman St., San Roque, Antipolo, 1870 Rizal",
+    "img": "sunrock.jpg",
+    "description": "OYO 588 Sunrock Resort is on Marigman Street in Brgy. San Roque, a short drive from Ynares Center, Pinto Art Museum and Robinsons Place Antipolo. It is an affordable resort-style stay with 17 air-conditioned rooms, ranging from standard rooms to family rooms that sleep up to six guests.\n\nGuests may use the outdoor pool and water play area, and there are children’s activities on site. Free Wi-Fi, free parking and a 24-hour front desk are included. The property has no elevators and does not allow pets. Check-in is from 2:00 PM and check-out is at noon.",
+    "amenities": [
+      "Air-conditioned rooms",
+      "Family rooms",
+      "Outdoor pool",
+      "Water play area",
+      "Children's activities",
+      "Free Wi-Fi",
+      "Free parking",
+      "24-hour front desk"
+    ],
+    "rating": 3.5,
+    "phone": "",
+    "facebook": "https://www.facebook.com/profile.php?id=61558642704151",
+    "updated": "2026-11-15",
+    "photos": [
+      "sunrock-slide.jpg",
+      "sunrock-pool.jpg",
+      "sunrock-dolphinpool.jpg",
+      "sunrock-entrance.jpg",
+      "sunrock-room.jpg"
+    ],
+    "info": {
+      "ci": "2:00 PM",
+      "co": "12:00 PM",
+      "rules": [
+        "Pets are not allowed",
+        "No elevators"
+      ],
+      "near": [
+        "Pinto Art Museum and Ynares Center (about 16 min walk)",
+        "Robinsons Place Antipolo (about 3 min drive)"
+      ],
+      "best": [
+        "Families",
+        "Groups"
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "name": "Camp Milagrosa",
+    "type": "Homestay",
+    "price": 1500,
+    "address": "Boso-boso, Sitio San Jose Rd, Antipolo, 1870 Rizal",
+    "img": "milagrosa.jpg",
+    "description": "Camp Milagrosa is a homestay-style camp in Boso-boso, along Sitio San Jose Road, in the quieter hills of Antipolo, away from the busy city center. It suits families and groups who want a relaxed countryside stay.\n\nThe camp has a swimming pool and welcomes pets (call ahead to confirm). Breakfast is not included. Check-in is from 2:00 PM to 6:00 PM and check-out is at noon. As the camp is located away from the main roads, guests are advised to allow additional travel time.",
+    "amenities": [
+      "Swimming pool",
+      "Pets allowed (call ahead)"
+    ],
+    "rating": 4.5,
+    "phone": "",
+    "facebook": "https://www.facebook.com/campmilagrosa",
+    "updated": "2026-11-15",
+    "photos": [
+      "milagrosa-grounds.jpg",
+      "milagrosa-lawn.jpg",
+      "milagrosa-billiards.jpg",
+      "milagrosa-lounge2.jpg",
+      "milagrosa-lounge1.jpg"
+    ],
+    "info": {
+      "ci": "2:00 PM to 6:00 PM",
+      "co": "12:00 PM",
+      "rules": [
+        "Pets welcome (call ahead)",
+        "Breakfast not included"
+      ],
+      "best": [
+        "Groups",
+        "Nature"
+      ]
+    }
+  },
+  {
+    "id": 9,
+    "name": "Casa ElliXir Resort",
+    "type": "Resort",
+    "price": 2000,
+    "address": "141 Pagrai Hills, Sampaloc ST., Antipolo, Rizal",
+    "img": "ellixir.jpg",
+    "description": "Casa ElliXir Resort is a resort in Pagrai Hills, along Sampaloc Street in Antipolo, Rizal. It is a place for a relaxing getaway with family or friends in the hills of Antipolo.\n\nPlease contact the resort directly through its Facebook page to confirm rooms, rates, amenities and house rules before booking.",
+    "amenities": [],
+    "rating": 4,
+    "phone": "",
+    "facebook": "https://www.facebook.com/CasaEllixirResort",
+    "updated": "2026-11-15",
+    "photos": [
+      "ellixir-hall1.jpg",
+      "ellixir-pool.jpg",
+      "ellixir-facade.jpg",
+      "ellixir-stairs.jpg",
+      "ellixir-hall2.jpg"
+    ],
+    "info": {
+      "best": [
+        "Groups"
+      ]
+    }
+  },
+  {
+    "id": 10,
+    "name": "Bosay Resort",
+    "type": "Resort",
+    "price": 4000,
+    "address": "Near Galang/Roco Farm, Marigman Rd, Antipolo, 1870 Rizal",
+    "img": "bosay.jpg",
+    "description": "Bosay Resort is located near Galang/Roco Farm along Marigman Road in Antipolo, Rizal, in a more secluded part of the city. It is a resort suited to group outings and out-of-town getaways.\n\nPlease contact the resort directly through its Facebook page to confirm rooms, rates, amenities and house rules before booking.",
+    "amenities": [
+      "Swimming pool",
+      "Water slide",
+      "Splash pad",
+      "Clubhouse"
+    ],
+    "rating": 4.5,
+    "phone": "",
+    "facebook": "https://www.facebook.com/bosayresortph",
+    "updated": "2026-11-15",
+    "photos": [
+      "bosay-mainpool.jpg",
+      "bosay-pool.jpg",
+      "bosay-slide.jpg",
+      "bosay-splash.jpg",
+      "bosay-room.jpg"
+    ],
+    "info": {
+      "best": [
+        "Groups",
+        "Families"
+      ]
+    }
+  },
+  {
+    "id": 11,
+    "name": "Sunny Day Residences",
+    "type": "Inn",
+    "price": 1500,
+    "address": "J5C3+R6, Antipolo, 1870 Rizal",
+    "img": "sunnyday.jpg",
+    "description": "Sunny Day Residences is a hotel in Antipolo, Rizal, offering a simple and affordable place to stay while visiting the city.\n\nPlease contact the property directly through its Facebook page to confirm room types, rates, amenities and house rules before booking.",
+    "amenities": [],
+    "rating": 3.5,
+    "phone": "",
+    "facebook": "https://www.facebook.com/sunnydayantipolo",
+    "updated": "2026-11-15",
+    "photos": [
+      "sunnyday-front.jpg",
+      "sunnyday-sign.jpg",
+      "sunnyday-dining.jpg",
+      "sunnyday-room1.jpg",
+      "sunnyday-room2.jpg"
+    ],
+    "info": null
+  },
+  {
+    "id": 12,
+    "name": "Casa Alegria",
+    "type": "Inn",
+    "price": 1400,
+    "address": "2 Sumulong Hwy, Antipolo, 1870 Rizal",
+    "img": "alegria.jpg",
+    "description": "Casa Alegria is a hotel along Sumulong Highway in Antipolo, Rizal, an easy-to-find location on one of the city’s main roads.\n\nPlease contact the property directly through its Facebook page to confirm room types, rates, amenities and house rules before booking.",
+    "amenities": [],
+    "rating": 4,
+    "phone": "",
+    "facebook": "https://www.facebook.com/oneaeventsplace",
+    "updated": "2026-11-15",
+    "photos": [
+      "alegria-facade.jpg",
+      "alegria-lounge.jpg",
+      "alegria-room1.jpg",
+      "alegria-room2.jpg",
+      "alegria-twin.jpg"
+    ],
+    "info": null
+  }
+]
