@@ -514,7 +514,11 @@ button.pc-btn{border:0;font-family:inherit;cursor:pointer}
 /* ===== Admin (login, control panel, add/edit) ===== */
 .admin-btn{order:5;margin-left:auto;margin-right:18px;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border:1px solid #c4c4c4;border-radius:100px;background:#fff;color:var(--blue);font-size:14px;font-weight:600;transition:transform .3s var(--ease),border-color .25s,background .25s}
 .admin-btn:hover{border-color:var(--blue);background:#eef5fc;transform:translateY(-2px)}
-.static-demo #adminBtn{display:none!important} /* view-only demo: no admin on GitHub Pages */
+.demo-note{display:none;margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#fff6dd;color:#5c4400;font:500 13.5px/1.45 "DM Sans",system-ui,sans-serif}
+.static-demo .demo-note{display:block}
+.demo-note b{font-weight:700}
+.demo-note button{margin-left:6px;border:0;background:none;color:#0074d3;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+[data-theme="dark"] .demo-note{background:#3a3115;color:#f1dfa4}
 .admin-btn svg{width:18px;height:18px;flex:0 0 18px}
 html.ad-lock,html.ad-lock body{overflow:hidden}
 .ad-overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;overflow:auto;animation:fadeIn .25s ease}
@@ -1238,6 +1242,7 @@ button.map-link{font:inherit;font-weight:700}
     <div class="ad-eyebrow">Restricted access</div>
     <h2 class="ad-title" id="adLoginTitle">Administrator login</h2>
     <p class="ad-sub">Sign in to manage accommodation directory listings.</p>
+    <div class="demo-note"><b>Demo mode.</b> Use <b>admin@antripolo.demo</b> / <b>demo1234</b>. Changes are saved in this browser only.</div>
     <form id="adLoginForm" autocomplete="off" novalidate>
       <div class="ad-field"><label for="adEmail">Email address</label><input class="ad-input" id="adEmail" type="email" placeholder="admin@example.com" autocomplete="username"></div>
       <div class="ad-field"><label for="adPass">Password</label><input class="ad-input" id="adPass" type="password" placeholder="Enter password" autocomplete="current-password"></div>
@@ -1263,6 +1268,7 @@ button.map-link{font:inherit;font-weight:700}
           <div class="ad-eyebrow">Control panel</div>
           <h2 class="ad-h1" id="adPanelTitle">Manage listings</h2>
           <p class="ad-sub" style="margin-top:8px">Keep accommodation details accurate and up to date.</p>
+          <div class="demo-note"><b>Demo mode:</b> changes are saved in this browser only, not in a database.<button type="button" id="adDemoReset">Reset demo data</button></div>
         </div>
         <button class="ad-add" id="adAdd" type="button"><svg viewBox="0 0 16 16" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>Add listing</button>
       </div>
@@ -1453,6 +1459,7 @@ function photoAlt(name,key,i){const m=/-([a-z0-9]+)\.(?:jpg|png|webp)$/i.exec(ke
 const API = {
   token(){ try{ return sessionStorage.getItem("antripolo:admin:token")||""; }catch(_){ return ""; } },
   async call(method, path, body){
+    if(STATIC_MODE) return DemoAPI.call(method,path,body);
     const headers={Accept:"application/json"};
     if(body!==undefined) headers["Content-Type"]="application/json";
     const t=API.token(); if(t) headers.Authorization="Bearer "+t;
@@ -1464,11 +1471,70 @@ const API = {
     return data;
   }
 };
-/* Static demo mode (GitHub Pages): there is no backend, so listings are read from data/accommodations.json
-   and the admin features are hidden. It switches on automatically on *.github.io, or when the server has
-   no /api (404/405). Everywhere else the site keeps using the Express + MySQL API as before. */
-const STATIC_DATA_URL="data/accommodations.json";
-let STATIC_MODE=/\.github\.io$/i.test(location.hostname);
+/* Static demo mode (GitHub Pages): there is no backend, so the listings come from STATIC_SEED below (this
+   file is all the demo needs) and the admin runs in the browser (see DemoAPI). It switches on automatically
+   on *.github.io, when opened as a file, or when the server has no /api (404/405). Everywhere else the
+   site keeps using the Express + MySQL API as before. */
+const STATIC_SEED=[{"id":1,"name":"Altaroca Mountain Resort","type":"Resort","address":"Bankers Village III, 15 Purok Sampaguita Brgy, Taktak Rd, Antipolo, Rizal","price":3300,"img":"altaroca.jpg","description":"Altaroca Mountain Resort sits in the breezy hills of Antipolo along Taktak Road, Bankers Village, Brgy. Sta. Cruz, close to Hinulugang Taktak and within walking distance of Robinsons Place Antipolo. It is a hillside retreat with about 35 rooms, including family rooms, and it is also a popular events place for weddings, debuts, seminars and team buildings.\n\nGuests may enjoy three outdoor pools, one of which is reserved for children, or dine at Kouzina Bar & Resto, which serves Filipino dishes with a view of the pools. Free Wi-Fi and parking are available, and the front desk is open 24 hours. Check-in is from 2:00 PM and check-out is around noon.","rating":4.5,"phone":"+63 917 704 2636","facebook":"https://www.facebook.com/AltarocaResortAntipolo","info":{"ci":"2:00 PM","co":"around noon","rules":["Free parking on site"],"near":["Robinsons Place Antipolo (walking distance)","Hinulugang Taktak"],"best":["Families","Events"]},"updated":"2026-11-15","amenities":["Free Wi-Fi","Free parking","3 outdoor pools","Children's pool","Bar & restaurant","24-hour front desk","Family rooms","Events & function venue"],"photos":["altaroca-pool.jpg","altaroca-room.jpg","altaroca-bath.jpg","altaroca-pool2.jpg","altaroca-render.jpg"]},{"id":2,"name":"LeBlanc Hotel and Resort","type":"Hotel","address":"3 Taktak Rd, Antipolo, 1870 Rizal","price":4231,"img":"leblanc.jpg","description":"LeBlanc Hotel and Resort is located at 3 Taktak Road, Brgy. Dela Paz, a short walk from Robinsons Place Antipolo and a few minutes from Ynares Center. The hotel opened in 2017 and is well regarded as a wedding and events venue, with several meeting rooms and function spaces.\n\nFacilities include an outdoor pool with a children’s pool, The Bistro restaurant (local and international dishes), free parking and Wi-Fi in public areas. An airport shuttle is available for a fee. Breakfast is not included in the room rate and pets are not allowed. Check-in is from 2:00 PM and check-out is at noon.","rating":4,"phone":"","facebook":"https://www.facebook.com/LeBlancPhilippines","info":{"ci":"2:00 PM","co":"12:00 PM","rules":["Pets are not allowed","Breakfast not included in the room rate"],"near":["Robinsons Place Antipolo (short walk)","Ynares Center"],"best":["Weddings","Events","Families"]},"updated":"2026-11-15","amenities":["Outdoor pool","Children's pool","Restaurant (The Bistro)","Free parking","Free Wi-Fi (public areas)","Meeting rooms & function spaces","Airport shuttle (fee)"],"photos":["leblanc-facade.jpg","leblanc-pool.jpg","leblanc-room.jpg","leblanc-restaurant.jpg","leblanc-pool2.jpg"]},{"id":3,"name":"Luljetta's Garden Suites","type":"Hotel","address":"Loreland Road, San Roque, Antipolo, 1870 Rizal","price":3000,"img":"luljettas.jpg","description":"Luljetta’s Garden Suites is part of Luljetta’s Place Hanging Gardens Spa, built along the Antipolo ridges in Sitio Loreland, Brgy. San Roque. The property looks out over Laguna de Bay, Antipolo and Metro Manila and is designed around rest, relaxation and wellness.\n\nIt is a small property of around 10 garden suites, with two outdoor pools, a children’s pool, a restaurant and spa services on the grounds. Free parking is available and pets are accepted for an additional fee. Breakfast is not included. Check-in is from 2:00 PM and check-out is at noon.","rating":4.5,"phone":"","facebook":"https://www.facebook.com/luljettasgardensuites","info":{"ci":"2:00 PM","co":"12:00 PM","rules":["Pets allowed for an extra fee","Breakfast not included"],"near":["Views of Laguna de Bay and Metro Manila"],"best":["Couples","Relaxation"]},"updated":"2026-11-15","amenities":["2 outdoor pools","Children's pool","Restaurant","Spa services","Free parking","Pets allowed (extra fee)","Lake & city views"],"photos":["luljettas-springs.jpg","luljettas-pool.jpg","luljettas-room1.jpg","luljettas-room2.jpg","luljettas-hillpool.jpg"]},{"id":4,"name":"Date and Dine Residences","type":"Resort","address":"Begonia Drive, Beverly Hills Subdivision, 7th Ave, Antipolo, 1870 Rizal","price":3000,"img":"dateanddine.jpg","description":"Date and Dine Residences is found in the Beverly Hills Subdivision, 7th Avenue corner Begonia Drive, and serves as a peaceful retreat for couples and families. Guests commend its food for its taste, portion size and value.\n\nThe property offers air-conditioned rooms, a swimming pool, an on-site restaurant with breakfast, and parking. Pets are not allowed. Check-in is from 1:00 PM and check-out is at noon. Please note that the property has many stairs, and it may therefore be unsuitable for elderly guests or those with limited mobility.","rating":4,"phone":"","facebook":"https://www.facebook.com/profile.php?id=100064115973945","info":{"ci":"1:00 PM","co":"12:00 PM","rules":["Pets are not allowed","Many stairs, which may not suit elderly guests or guests with limited mobility"],"near":["Beverly Hills Subdivision"],"best":["Couples","Families"]},"updated":"2026-11-15","amenities":["Air-conditioned rooms","Swimming pool","Restaurant","Breakfast","Parking"],"photos":["dateanddine-poolside.jpg","dateanddine-dining.jpg","dateanddine-exterior.jpg","dateanddine-room1.jpg","dateanddine-room2.jpg"]},{"id":5,"name":"RedDoorz","type":"Inn","address":"Marikina-Infanta Hwy, Antipolo, 1870 Rizal","price":1500,"img":"reddoorz.jpg","description":"RedDoorz is a budget-friendly stay along Marikina-Infanta Highway in Antipolo, aimed at travelers who want a clean, simple and affordable room. It is a practical option for guests who are traveling through or exploring the city on a limited budget.\n\nAmenities, room types and house rules can differ between RedDoorz branches, so please confirm details such as breakfast, parking and check-in time with the property before booking.","rating":3.5,"phone":"","facebook":"https://www.facebook.com/RedDoorzstaycationhotel","info":{"best":["Budget travelers"]},"updated":"2026-11-15","amenities":[],"photos":["reddoorz-building.jpg","reddoorz-room.jpg","reddoorz-twin.jpg","reddoorz-suite.jpg","reddoorz-bath.jpg"]},{"id":6,"name":"Palette Gems Hotel","type":"Hotel","address":"7 L. Sumulong Memorial Circle, Antipolo, 1870 Rizal","price":2500,"img":"palettegems.jpg","description":"Palette Gems Hotel and Conference Center is at 7 L. Sumulong Memorial Circle, within walking distance of Boso-Boso Church (about 13 minutes), Ynares Center (about 14 minutes) and Robinsons Place Antipolo (about 19 minutes). Fast-food and casual restaurants such as Jollibee, Max’s and Burger King are only a minute or two away on foot.\n\nThe hotel has around 54 rooms, an on-site restaurant, a 24-hour fitness center, a business center and conference facilities, which makes it suitable for both leisure and business stays. Free Wi-Fi and free parking are included and the front desk is open 24 hours. There is no swimming pool and pets are not allowed. Check-in is from 2:00 PM and check-out is at noon.","rating":4,"phone":"","facebook":"https://www.facebook.com/GEMSHOTELANTIPOLO","info":{"ci":"2:00 PM","co":"12:00 PM","rules":["Pets are not allowed","No swimming pool"],"near":["Boso-Boso Church (about 13 min walk)","Ynares Center (about 14 min walk)","Robinsons Place Antipolo (about 19 min walk)"],"best":["Business","Short stays"]},"updated":"2026-11-15","amenities":["Free Wi-Fi","Free parking","Restaurant","24-hour fitness center","Business center","Conference facilities","24-hour front desk"],"photos":["palettegems-building.jpg","palettegems-entrance.jpg","palettegems-lobby.jpg","palettegems-room.jpg","palettegems-suite.jpg"]},{"id":7,"name":"OYO 588 Sunrock Resort","type":"Resort","address":"6 Marigman St., San Roque, Antipolo, 1870 Rizal","price":1600,"img":"sunrock.jpg","description":"OYO 588 Sunrock Resort is on Marigman Street in Brgy. San Roque, a short drive from Ynares Center, Pinto Art Museum and Robinsons Place Antipolo. It is an affordable resort-style stay with 17 air-conditioned rooms, ranging from standard rooms to family rooms that sleep up to six guests.\n\nGuests may use the outdoor pool and water play area, and there are children’s activities on site. Free Wi-Fi, free parking and a 24-hour front desk are included. The property has no elevators and does not allow pets. Check-in is from 2:00 PM and check-out is at noon.","rating":3.5,"phone":"","facebook":"https://www.facebook.com/profile.php?id=61558642704151","info":{"ci":"2:00 PM","co":"12:00 PM","rules":["Pets are not allowed","No elevators"],"near":["Pinto Art Museum and Ynares Center (about 16 min walk)","Robinsons Place Antipolo (about 3 min drive)"],"best":["Families","Groups"]},"updated":"2026-11-15","amenities":["Air-conditioned rooms","Family rooms","Outdoor pool","Water play area","Children's activities","Free Wi-Fi","Free parking","24-hour front desk"],"photos":["sunrock-slide.jpg","sunrock-pool.jpg","sunrock-dolphinpool.jpg","sunrock-entrance.jpg","sunrock-room.jpg"]},{"id":8,"name":"Camp Milagrosa","type":"Homestay","address":"Boso-boso, Sitio San Jose Rd, Antipolo, 1870 Rizal","price":1500,"img":"milagrosa.jpg","description":"Camp Milagrosa is a homestay-style camp in Boso-boso, along Sitio San Jose Road, in the quieter hills of Antipolo, away from the busy city center. It suits families and groups who want a relaxed countryside stay.\n\nThe camp has a swimming pool and welcomes pets (call ahead to confirm). Breakfast is not included. Check-in is from 2:00 PM to 6:00 PM and check-out is at noon. As the camp is located away from the main roads, guests are advised to allow additional travel time.","rating":4.5,"phone":"","facebook":"https://www.facebook.com/campmilagrosa","info":{"ci":"2:00 PM to 6:00 PM","co":"12:00 PM","rules":["Pets welcome (call ahead)","Breakfast not included"],"best":["Groups","Nature"]},"updated":"2026-11-15","amenities":["Swimming pool","Pets allowed (call ahead)"],"photos":["milagrosa-grounds.jpg","milagrosa-lawn.jpg","milagrosa-billiards.jpg","milagrosa-lounge2.jpg","milagrosa-lounge1.jpg"]},{"id":9,"name":"Casa ElliXir Resort","type":"Resort","address":"141 Pagrai Hills, Sampaloc ST., Antipolo, Rizal","price":2000,"img":"ellixir.jpg","description":"Casa ElliXir Resort is a resort in Pagrai Hills, along Sampaloc Street in Antipolo, Rizal. It is a place for a relaxing getaway with family or friends in the hills of Antipolo.\n\nPlease contact the resort directly through its Facebook page to confirm rooms, rates, amenities and house rules before booking.","rating":4,"phone":"","facebook":"https://www.facebook.com/CasaEllixirResort","info":{"best":["Groups"]},"updated":"2026-11-15","amenities":[],"photos":["ellixir-hall1.jpg","ellixir-pool.jpg","ellixir-facade.jpg","ellixir-stairs.jpg","ellixir-hall2.jpg"]},{"id":10,"name":"Bosay Resort","type":"Resort","address":"Near Galang/Roco Farm, Marigman Rd, Antipolo, 1870 Rizal","price":4000,"img":"bosay.jpg","description":"Bosay Resort is located near Galang/Roco Farm along Marigman Road in Antipolo, Rizal, in a more secluded part of the city. It is a resort suited to group outings and out-of-town getaways.\n\nPlease contact the resort directly through its Facebook page to confirm rooms, rates, amenities and house rules before booking.","rating":4.5,"phone":"","facebook":"https://www.facebook.com/bosayresortph","info":{"best":["Groups","Families"]},"updated":"2026-11-15","amenities":["Swimming pool","Water slide","Splash pad","Clubhouse"],"photos":["bosay-mainpool.jpg","bosay-pool.jpg","bosay-slide.jpg","bosay-splash.jpg","bosay-room.jpg"]},{"id":11,"name":"Sunny Day Residences","type":"Inn","address":"J5C3+R6, Antipolo, 1870 Rizal","price":1500,"img":"sunnyday.jpg","description":"Sunny Day Residences is a hotel in Antipolo, Rizal, offering a simple and affordable place to stay while visiting the city.\n\nPlease contact the property directly through its Facebook page to confirm room types, rates, amenities and house rules before booking.","rating":3.5,"phone":"","facebook":"https://www.facebook.com/sunnydayantipolo","info":null,"updated":"2026-11-15","amenities":[],"photos":["sunnyday-front.jpg","sunnyday-sign.jpg","sunnyday-dining.jpg","sunnyday-room1.jpg","sunnyday-room2.jpg"]},{"id":12,"name":"Casa Alegria","type":"Inn","address":"2 Sumulong Hwy, Antipolo, 1870 Rizal","price":1400,"img":"alegria.jpg","description":"Casa Alegria is a hotel along Sumulong Highway in Antipolo, Rizal, an easy-to-find location on one of the city’s main roads.\n\nPlease contact the property directly through its Facebook page to confirm room types, rates, amenities and house rules before booking.","rating":4,"phone":"","facebook":"https://www.facebook.com/oneaeventsplace","info":null,"updated":"2026-11-15","amenities":[],"photos":["alegria-facade.jpg","alegria-lounge.jpg","alegria-room1.jpg","alegria-room2.jpg","alegria-twin.jpg"]}];
+let STATIC_MODE=/\.github\.io$/i.test(location.hostname)||location.protocol==="file:";
+/* ---- Demo admin (GitHub Pages only) -------------------------------------------------------------
+   With no server or database on Pages, this stands in for the API: it checks a demo login and keeps the
+   listings in this browser's localStorage. Changes are NOT shared with other visitors and are not secure
+   (the demo password is visible in this file). The real login, JWT and MySQL run in server.js. */
+const DEMO_LOGIN={email:"admin@antripolo.demo",password:"demo1234"};
+const DemoAPI={
+  KEY:"antripolo:demo:listings:v1",
+  TYPES:["Resort","Hotel","Inn","Homestay"],
+  err(status,msg){ return Object.assign(new Error(msg),{status}); },
+  stored(){ try{ const v=JSON.parse(localStorage.getItem(this.KEY)); return Array.isArray(v)?v:null; }catch(_){ return null; } },
+  persist(){
+    try{ localStorage.setItem(this.KEY,JSON.stringify(ACCOMMODATIONS)); }
+    catch(_){ throw this.err(413,"This browser's demo storage is full. Try fewer or smaller photos, or use Reset demo data."); }
+  },
+  reset(){ try{ localStorage.removeItem(this.KEY); }catch(_){} location.reload(); },
+  today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); },
+  clean(b){
+    const s=v=>typeof v==="string"?v.trim():v==null?"":String(v).trim();
+    const name=s(b.name); if(!name) throw this.err(400,"Please enter the accommodation's name.");
+    if(name.length>120) throw this.err(400,"The name is too long (max 120 characters).");
+    if(!this.TYPES.includes(s(b.type))) throw this.err(400,"Please choose a valid accommodation type.");
+    const address=s(b.address); if(!address) throw this.err(400,"Please enter the address.");
+    const price=Number(b.price); if(!Number.isFinite(price)||price<0||price>1e7) throw this.err(400,"Please enter a valid price per night.");
+    const fb=s(b.facebook); if(fb&&!/^https?:\/\/\S+$/i.test(fb)) throw this.err(400,"The Facebook link must start with http:// or https://");
+    const photos=Array.isArray(b.photos)?b.photos.filter(x=>typeof x==="string"&&x).slice(0,5):[];
+    return {name,type:s(b.type),address,price:Math.round(price),
+      rating:Math.round(Math.min(5,Math.max(0,Number.isFinite(Number(b.rating))?Number(b.rating):4))*10)/10,
+      phone:s(b.phone),facebook:fb||("https://www.facebook.com/search/top?q="+encodeURIComponent(name+" Antipolo")),
+      description:s(b.description)||(name+" is "+(/^[aeiou]/i.test(s(b.type))?"an":"a")+" "+s(b.type).toLowerCase()+" in Antipolo, Rizal."),
+      amenities:(Array.isArray(b.amenities)?b.amenities:[]).map(s).filter(Boolean).slice(0,12),photos};
+  },
+  async call(method,path,body){
+    if(method==="POST"&&path==="/api/admin/login"){
+      const em=String((body&&body.email)||"").trim().toLowerCase(), pw=String((body&&body.password)||"");
+      if(em!==DEMO_LOGIN.email||pw!==DEMO_LOGIN.password) throw this.err(401,"Incorrect email or password.");
+      return {token:"demo-session",email:DEMO_LOGIN.email};
+    }
+    if(method==="GET"&&path==="/api/accommodations") return ACCOMMODATIONS.slice();
+    if(API.token()!=="demo-session") throw this.err(401,"Please log in.");
+    let m;
+    if(method==="POST"&&path==="/api/accommodations"){
+      const d=this.clean(body||{}), id=ACCOMMODATIONS.reduce((n,x)=>Math.max(n,x.id),0)+1;
+      const rec={id,...d,img:d.photos[0]||"",info:null,updated:this.today()};
+      ACCOMMODATIONS.push(rec); try{ this.persist(); }catch(e){ ACCOMMODATIONS.pop(); throw e; } return rec;
+    }
+    if((m=/^\/api\/accommodations\/(\d+)(\/verify)?$/.exec(path))){
+      const id=+m[1], i=ACCOMMODATIONS.findIndex(x=>x.id===id), old=ACCOMMODATIONS[i];
+      if(i<0) throw this.err(404,"Listing not found.");
+      let rec;
+      if(method==="DELETE"&&!m[2]){ ACCOMMODATIONS.splice(i,1); try{ this.persist(); }catch(e){ ACCOMMODATIONS.splice(i,0,old); throw e; } return null; }
+      if(method==="POST"&&m[2]) rec={...old,updated:this.today()};
+      else if(method==="PUT"&&!m[2]){ const d=this.clean(body||{}); rec={...old,...d,img:old.img,updated:this.today()}; }
+      else throw this.err(405,"Not allowed.");
+      ACCOMMODATIONS[i]=rec; try{ this.persist(); }catch(e){ ACCOMMODATIONS[i]=old; throw e; } return rec;
+    }
+    throw this.err(404,"Not found.");
+  }
+};
 async function loadAccommodations(){
   let list;
   if(!STATIC_MODE){
@@ -1476,11 +1542,9 @@ async function loadAccommodations(){
     catch(err){ if(err.status!==404&&err.status!==405) throw err; STATIC_MODE=true; }
   }
   if(STATIC_MODE){
-    let res; try{ res=await fetch(STATIC_DATA_URL,{cache:"no-cache"}); }catch(_){ throw new Error("Can't load "+STATIC_DATA_URL); }
-    if(!res.ok) throw new Error("Can't load "+STATIC_DATA_URL+" ("+res.status+")");
-    list=await res.json();
+    document.documentElement.classList.add("static-demo");
+    list=DemoAPI.stored()||JSON.parse(JSON.stringify(STATIC_SEED)); // this browser's saved demo edits, else the original listings
   }
-  if(STATIC_MODE) document.documentElement.classList.add("static-demo");
   ACCOMMODATIONS.splice(0,ACCOMMODATIONS.length,...list);
 }
 const appReady=loadAccommodations().then(()=>true).catch(err=>{ console.error(err); return false; });
@@ -2206,6 +2270,7 @@ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(moveIndicator
       errBox.hidden=false; el("adPass").value=""; el("adPass").focus();
     }finally{ if(btn) btn.disabled=false; }
   });
+  const dr=el("adDemoReset"); if(dr) dr.addEventListener("click",()=>{ if(confirm("Reset all demo changes in this browser?")) DemoAPI.reset(); });
   el("adLogout").addEventListener("click",()=>{ forceLogout(); toast("You have been logged out."); });
 
   /* ---- control panel ---- */
