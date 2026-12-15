@@ -41,6 +41,7 @@ Objectives added in later updates:
 4. Let visitors compare two accommodations side by side and see directions to a place.
 5. Store the listings in a database and serve them through an API, so that every visitor sees the same data.
 6. Provide a view-only demo on GitHub Pages so the project can be opened without running a server.
+7. Make the full system (website, API, and database) reachable online through a Cloudflare Tunnel, while it keeps running on a team member's computer, so that the complete system can be demonstrated online.
 
 The expected improvement is faster comparison of options and fewer outdated or missing details, because all listings are kept in one place.
 
@@ -106,6 +107,7 @@ Visitor's browser <-- index.html (12 listings built in, demo admin saved in this
 | Storage | Local folder `public/assets/uploads/` | Photos uploaded by the administrator |
 | External services | Google Fonts, Google Maps embed, Facebook links, browser Geolocation | Typeface, location map and route, listing contact page, "My location" button |
 | Hosting (demo) | GitHub Pages, deployed by GitHub Actions | View-only online demo of the frontend |
+| Hosting (full system) | Cloudflare Tunnel (`cloudflared`) | Makes the Express server and database, running on a local computer, reachable online over HTTPS |
 | Tools | Git, GitHub, npm | Version control, packages and scripts |
 
 **How data moves.** When a visitor opens the site, the browser asks the API for all listings once (`GET /api/accommodations`). The server reads the database and returns each listing with its amenities and photos as JSON. The browser keeps this list in memory and does the searching, filtering, sorting, and comparing there. When the administrator changes something, the browser sends the change to the API, the server checks it and saves it to the database, and the page updates with the saved result.
@@ -322,6 +324,8 @@ admins                              (stand-alone; used only for login)
 - `amenities` and `photos` have a foreign key to `accommodations` with `ON DELETE CASCADE`, so deleting a listing also deletes its amenities and photos. After the delete, the server also removes the listing's uploaded photo files from the disk.
 - The starting data is 12 listings (5 resorts, 3 hotels, 3 inns, and 1 homestay, with prices from ₱1,400 to ₱4,231) with 48 amenities and 60 photos. It is stored in `db/seed-data.json`.
 
+**Source of the listing data.** The 12 starting listings were compiled from public information on three sources: **Google**, **Facebook**, and **Agoda**. The details of each place (name, address, price per night, rating, amenities, description, photos, and, where available, contact details) were collected from these sources and entered into `db/seed-data.json`. Each listing's Facebook link points to that place's own page. The data comes from public pages and was not supplied by the owners, so some details, especially prices, may differ from the current ones. The starting data carries the "last updated" date of 15 November 2026. The 180-day "Needs Verification" rule and the administrator's Verify button exist to handle this limitation. Photos and descriptions belong to their respective owners and sources, and they are used in this project for academic purposes only.
+
 ### 4.4 Database Connection
 
 The backend connects through a `mysql2` connection pool (`db.js`) with a limit of 10 connections. The connection settings (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`) are read from the `.env` file. All queries use placeholders (`?`), so values typed by users are never joined into the SQL text, which protects against SQL injection. The search text for `q` also has its `%` and `_` characters escaped.
@@ -372,11 +376,11 @@ WEBSYS-FINAL-PROJ-G-2/
 
 ### 5.3 Development Workflow
 
-The code is kept in a GitHub repository (https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2) on the `main` branch. The project went through the stages described in Section 1.1. The work was divided by role. Gzhean Aldric Roxas and Harold Ruiz built the frontend, and Roxas also created the backend and the database. The other members helped by researching and by giving feedback on the web system as it developed. One member set up the repository workflow on GitHub, including the GitHub Actions workflow and the use of branches.
+The code is kept in a GitHub repository (https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2) on the `main` branch. The project went through the stages described in Section 1.1. The team divided the work by role. Gzhean Aldric Roxas and Harold Ruiz built the frontend, and Roxas also created the backend and the database. Roxas additionally set up the repository workflow on GitHub, including the use of branches and the GitHub Actions workflow described below. The remaining members researched the topic and reviewed the system as it developed, giving feedback on its features and layout.
 
 **Automation.** `.github/workflows/pages.yml` runs on every push to `main` (and can be started by hand from the Actions tab). It uploads the `public/` folder and publishes it to GitHub Pages, so the demo updates every time `main` changes. The workflow does not run any tests.
 
-**Testing.** The system is tested by hand. There are no automated tests in the repository.
+**Testing.** The system was checked with 37 API tests and 21 browser tests, and all of them passed (Section 5.6). The tests are scripts that were run for this report. They are not stored in the repository and are not run automatically by GitHub Actions.
 
 Useful npm scripts:
 
@@ -390,20 +394,22 @@ Useful npm scripts:
 
 ### 5.4 Setup and Local Deployment (Windows)
 
-1. Install **Node.js** (LTS) from nodejs.org, **MariaDB** (Community Server, Windows MSI) from mariadb.org, and **Git**. During the MariaDB installation, set a root password and write it down. It is installed as a service, so it starts with Windows.
+The steps below describe how the full system is installed and run on a Windows computer.
+
+1. Install **Node.js** (LTS) from nodejs.org, **MariaDB** (Community Server, Windows MSI) from mariadb.org, and **Git**. During the MariaDB installation, a root password is set and kept for the next steps. MariaDB is installed as a service, so it starts together with Windows.
 2. Get the code and install the packages:
    ```
    git clone https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2.git
    cd WEBSYS-FINAL-PROJ-G-2
    npm install
    ```
-3. Copy `.env.example` to `.env` and fill it in: `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_USER=root`, `DB_PASS` (the MariaDB root password), `DB_NAME=antripolo`, `JWT_SECRET` (a long random string), and `ADMIN_EMAIL` and `ADMIN_PASSWORD` (your admin login, 8 or more characters).
+3. Copy `.env.example` to `.env` and fill it in: `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_USER=root`, `DB_PASS` (the MariaDB root password), `DB_NAME=antripolo`, `JWT_SECRET` (a long random string), and `ADMIN_EMAIL` and `ADMIN_PASSWORD` (the administrator login that will be created, with a password of 8 or more characters).
    A random secret can be made with: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 4. Run `npm run setup`. It should print that the database is ready, that 12 listings were loaded, and that the admin account was created.
 5. Run `npm start` and open **http://localhost:3000**. The website must be opened through the server and not by double-clicking `index.html` (which would only show the demo mode).
-6. Click **Admin** and log in with the email and password from step 3.
+6. The administrator panel opens from the **Admin** button in the header. The login uses the `ADMIN_EMAIL` and `ADMIN_PASSWORD` set in step 3.
 
-The address `http://localhost:3000/api/health` should show `{"ok":true}` when the server and database work. The README has a troubleshooting table for common errors.
+The address `http://localhost:3000/api/health` should show `{"ok":true}` when the server and database work. The repository's `README.md` is the setup guide for the system and includes a table of common errors and their fixes.
 
 ### 5.5 Deployment
 
@@ -411,26 +417,123 @@ The address `http://localhost:3000/api/health` should show `{"ok":true}` when th
 
 What works in the demo: browsing, search, filters, sorting, details, photos, maps, directions, favorites, compare, and the theme menu. The demo admin (login shown in Section 3.2) lets the whole admin flow be shown, but its changes stay in one browser. Real data, the real login, and photo uploads need the server and the database.
 
-> **Demo status:** Live. GitHub Pages is enabled with GitHub Actions as the source, and the demo is available at https://dric0zz.github.io/WEBSYS-FINAL-PROJ-G-2/
+> **Demo status:** Published. GitHub Pages is enabled with GitHub Actions as its source, and the demo is available at https://dric0zz.github.io/WEBSYS-FINAL-PROJ-G-2/
 
-**B. Full system (Express + database) online. Not deployed yet: it currently runs locally (Section 5.4), and the steps below are the plan.** The full system needs a Node.js host that runs `npm start` and a hosted MySQL/MariaDB database:
+**B. Full system (Express + database) online through a Cloudflare Tunnel.** Because GitHub Pages cannot run the server or the database, the complete system, with its real login and database, is also made available online in another way. It runs on a team member's computer (Section 5.4), and a **Cloudflare Tunnel** makes it reachable from the internet without moving it to a hosting provider. The `cloudflared` program on that computer opens an outbound connection to Cloudflare and passes visitors' requests to `http://localhost:3000`. No router settings or open ports are needed, and visitors reach the site over Cloudflare's HTTPS address, so the admin password and token are encrypted on the way. The database stays on the same computer and is never exposed to the internet.
+
+1. Start the system as in Section 5.4: MariaDB running, then `npm start`.
+2. Install `cloudflared` (on Windows: `winget install --id Cloudflare.cloudflared`).
+3. In a second terminal, run `cloudflared tunnel --url http://localhost:3000`. It prints an address ending in `trycloudflare.com`. Opening that address shows the full system, with the real login and database. (A tunnel tied to a custom domain can be created in a Cloudflare account instead, which gives a permanent address.)
+4. Set `TRUST_PROXY=1` in `.env` and restart `npm start`, so the login rate limit counts each visitor's real address rather than the tunnel's.
+
+Points to note: (1) the site is online only while the computer is on, MariaDB is running, `npm start` is running, and the tunnel is running; (2) a quick tunnel gets a new address every time it is started, while a named tunnel keeps the same address; (3) photos uploaded by the administrator are saved on that computer's disk, so they stay as long as the project folder is kept; (4) the tunnel does not change any of the project's code.
+
+**C. Permanent hosting (plan).** For an always-on version, the system needs a Node.js host that runs `npm start` and a hosted MySQL/MariaDB database:
 
 1. Create a hosted MySQL/MariaDB database and note its host, port, user, password, and database name.
 2. On a Node.js host (for example Render or Railway): build command `npm install`, start command `npm start`. Set these environment variables: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`, `JWT_SECRET`, and `TRUST_PROXY=1`. The host provides `PORT` itself.
 3. Run `npm run setup` once against the hosted database (from a computer that has the hosted values in `.env`), so the tables, listings, and first admin exist.
 4. Use the host's HTTPS address, so that the admin password and token are encrypted on the way to the server.
 
-Things to know before doing this: (1) `db.js` has no option for an encrypted database connection, and many hosted databases require one, so a small code change may be needed (see Section 6). (2) Free MySQL plans change often. As of December 2026, Aiven is retiring its free MySQL plan, and TiDB Cloud Starter offers a free MySQL-compatible database that requires an encrypted connection. (3) Photos uploaded through the admin panel are saved on the host's disk, which many hosts erase when the app restarts or redeploys. The 12 original images are part of the repository, so they are safe. (4) Free plans may put an idle app to sleep, so the first visit can be slow.
+Points to consider before doing this: (1) `db.js` has no option for an encrypted database connection, and many hosted databases require one, so a small code change may be needed (see Section 6). (2) Free MySQL plans change often. As of December 2026, Aiven is retiring its free MySQL plan, and TiDB Cloud Starter offers a free MySQL-compatible database that requires an encrypted connection. (3) Photos uploaded through the admin panel are saved on the host's disk, which many hosts erase when the app restarts or redeploys. The 12 original images are part of the repository, so they are safe. (4) Free plans may put an idle app to sleep, so the first visit can be slow.
+
+### 5.6 Testing
+
+The system was tested in two ways. The 37 **API tests** send requests to the running server and check the answers and the database. The 21 **interface tests** control a real web browser and perform the actions of a visitor and of the administrator. All 58 tests passed.
+
+**Test environment.** Tests were run on 15 December 2026 on a clean installation prepared with `npm run setup` (the 12 starting listings and one administrator account). The environment was Linux, Node.js 22, MariaDB 10.11, and a headless Chromium browser controlled with Playwright.
+
+**Not covered.** The tests cover the full system running locally. They do not cover the GitHub Pages demo, the Cloudflare Tunnel, the Google Maps and Google Fonts services (which were not reachable from the test environment), the "My location" button, other browsers than Chromium, or real phones.
+
+**Finding during testing.** The `.env` loader treats the `#` character as the start of a comment, so a password such as `Pass#2026` is silently cut to `Pass`. The setup guide (`README.md`) now tells users to avoid `#` in `.env` values.
+
+#### 5.6.1 API tests
+
+Groups: A = reading and filtering, B = login and access control, C = adding, editing, and verifying, D = input validation, E = photos and deleting, F = password storage and login limit.
+
+| No. | What is tested | Expected result | Observed result | Status |
+| --- | --- | --- | --- | --- |
+| A1 | Health check answers that the server and database work | `GET /api/health` returns 200 and `{"ok":true}` | 200, `{"ok":true}` | Passed |
+| A2 | List all listings | 200 and all 12 starting listings | 200, 12 listings | Passed |
+| A3 | Filter by type = Homestay | Only homestays are returned | 200, 1 listing (a homestay) | Passed |
+| A4 | Filter by price range ₱2,000 to ₱3,000 | Every returned price is inside the range | 200, 4 listings, prices ₱2,000 to ₱3,000 | Passed |
+| A5 | Search by location text "Taktak" | Listings whose name or address contains the text | 200, 2 listings | Passed |
+| A6 | Filters that match nothing | An empty list, not an error | 200, `[]` | Passed |
+| A7 | Search text that tries SQL injection (`' OR 1=1 --`) | The text is treated as plain text and returns no listing | 200, 0 listings | Passed |
+| A8 | Get one listing | The listing with its amenities and photos | 200, Altaroca Mountain Resort | Passed |
+| A9 | Get a listing that does not exist | 404 | 404 | Passed |
+| B1 | Login with a wrong password | 401 with a generic message | 401, "Incorrect email or password." | Passed |
+| B2 | Login with an email that does not exist | The same 401 message as above, so no hint is given | 401, same message | Passed |
+| B3 | Login with correct credentials | 200 and a signed token | 200, token returned | Passed |
+| B4 | Add a listing without a token | 401, nothing saved | 401 | Passed |
+| B5 | Add a listing with a fake token | 401, nothing saved | 401 | Passed |
+| C1 | Add a valid listing (with token) | 201 and the saved listing with today's date | 201, `updated` = 2026-12-15 | Passed |
+| C2 | Read the new listing as a visitor | The listing is visible to the public | 200, name and amenities match | Passed |
+| C3 | Edit the listing (name and price) | 200 and the changed values | 200, new name and price saved | Passed |
+| C4 | Listing older than 180 days (date set 200 days back) | The stored date is old enough to be flagged "Needs Verification" | Date stored as 2026-05-29 | Passed |
+| C5 | Verify the listing | 200 and "last updated" set to today | 200, `updated` = 2026-12-15 | Passed |
+| C6 | Verify without a token | 401 | 401 | Passed |
+| D1 | Add a listing with an empty name | 400 with a readable message | 400, "Please enter the accommodation's name." | Passed |
+| D2 | Add a listing with an empty address | 400 | 400, "Please enter the address." | Passed |
+| D3 | Add a listing with a type that does not exist | 400 | 400, "Please choose a valid accommodation type." | Passed |
+| D4 | Add a listing with a negative price | 400 | 400, "Please enter a valid price per night." | Passed |
+| D5 | Add a listing with a price that is not a number | 400 | 400, same message | Passed |
+| D6 | Facebook link that does not start with http:// or https:// | 400 | 400, "The Facebook link must start with http:// or https://" | Passed |
+| D7 | More than 5 photos | 400 | 400, "You can add up to 5 photos." | Passed |
+| D8 | A text file sent as a PNG photo | 400 and no file saved on the server | 400, 0 files saved | Passed |
+| D9 | A request larger than 15 MB | 413 | 413, "The request is too large. Try fewer or smaller photos." | Passed |
+| E1 | Add a listing with a real image | 201 and the image saved as a file | 201, 1 file saved | Passed |
+| E2 | Delete that listing | 204 and its photo file removed from the disk | 204, 0 files left | Passed |
+| E3 | Delete without a token | 401 | 401 | Passed |
+| E4 | Delete a listing (with token) | 204 | 204 | Passed |
+| E5 | Read the deleted listing | 404 | 404 | Passed |
+| E6 | Check the database after the delete | No amenities or photos left for that listing (cascade) | 0 rows left | Passed |
+| F1 | Check how the admin password is stored | A bcrypt hash, not the password | Hash starts with `$2a$` | Passed |
+| F2 | 12 wrong login attempts in a row | Login is blocked with 429 after the limit of 10 attempts per 15 minutes | 401 for the first attempts, then 429 | Passed |
+
+#### 5.6.2 Interface tests
+
+| No. | What is tested | Expected result | Observed result | Status |
+| --- | --- | --- | --- | --- |
+| U1 | Open the Accommodations page | All 12 listings appear as cards | 12 cards | Passed |
+| U2 | Press the "Homestays" chip | Only homestays remain | 1 card | Passed |
+| U3 | Enter location "Taktak" and price ₱2,000 to ₱4,000, then Search | Fewer cards that match both conditions | 1 card | Passed |
+| U4 | Search for a place that does not exist | The "No accommodations match your search" message | Message shown, with a "Clear filters" option | Passed |
+| U5 | Press Reset | All 12 listings return | 12 cards | Passed |
+| U6 | Sort by price, low to high | Cards are in ascending price order | ₱1,400, ₱1,500, ₱1,500, ₱1,500, ₱1,600, … | Passed |
+| U7 | Open a listing's details page | Name, price, and the Contact now button are shown | Altaroca Mountain Resort, ₱3,300, Contact now | Passed |
+| U8 | Press the heart on a card, then reload the page | The favorite is still saved | 1 favorite after reload | Passed |
+| U9 | Press the "Favorite" chip | Only the saved listing is shown | 1 card | Passed |
+| U10 | Add two listings to compare, then open Compare | A side-by-side page with a shareable address | Address `#compare-1-2`, both places shown | Passed |
+| U11 | Choose Dark in the theme menu | The page switches to the dark theme | Dark theme applied | Passed |
+| U12 | Reload the page | The theme choice is remembered | Dark theme still applied | Passed |
+| U13 | Admin login with a wrong password | An error message | "Incorrect email or password. Please try again." | Passed |
+| U14 | Admin login with the correct password | The admin panel opens with all listings | Panel opened, 12 listings in the table | Passed |
+| U15 | Add a listing in the admin form and save | The listing appears in the table | 13 rows | Passed |
+| U16 | Check the public side after adding | Visitors can see the new listing (saved in the database) | Listing found through the public API | Passed |
+| U17 | A listing last updated 200 days ago | Status "Needs Verification" in the admin table | Status shown | Passed |
+| U18 | Press Verify on that listing | The status changes to "Current" | Status changed to Current | Passed |
+| U19 | Press Remove and confirm | The listing is deleted after a confirmation step | 12 rows left | Passed |
+| U20 | Press Logout | The admin panel closes | Panel closed | Passed |
+| U21 | Open the site at a phone width (375 px) | No sideways scrolling | Page width 375 px | Passed |
+
+**Summary.**
+
+| Test set | Tests | Passed | Failed |
+| --- | --- | --- | --- |
+| API tests | 37 | 37 | 0 |
+| Interface tests | 21 | 21 | 0 |
+| **Total** | **58** | **58** | **0** |
 
 ## 6. Known Limitations and Proposed Improvements
 
 | Limitation | Proposed improvement |
 | --- | --- |
-| The full system (Express and database) has not been deployed online. Only the view-only demo is on GitHub Pages | Host the server and a hosted database, following the plan in Section 5.5 |
+| The full system is online only through a Cloudflare Tunnel to a local computer, so it is available only while that computer, MariaDB, the server, and the tunnel are running. The permanent online version has not been deployed | Host the server and a hosted database, following the plan in Section 5.5C |
 | `db.js` cannot use an encrypted database connection or a single connection URL, which most hosted databases need | Add TLS and `DATABASE_URL` options |
 | The demo data is a copy built into `index.html`, so it must be updated by hand when the listings change. `npm run export-static` only writes `public/data/accommodations.json`, which the page no longer reads | Make the export script update the page's data, or let the page load the JSON file |
 | The demo admin login is visible in the page and only changes the visitor's own browser | Keep it labeled as a demo, or hide it behind a switch when the full system is live |
-| There are no automated tests, and the only GitHub Actions workflow publishes the demo without running any checks | Add API tests and a workflow that runs them on every push and Pull Request |
+| The tests in Section 5.6 are not stored in the repository, and the only GitHub Actions workflow publishes the demo without running any checks | Add the API tests to the repository and a workflow that runs them on every push and Pull Request |
 | Branches are used, but nothing is checked automatically before changes reach `main`, and the Pages workflow publishes on every push | Require a reviewed Pull Request and passing tests before merging into `main` |
 | There is only one kind of account (admin). Admin accounts are created with a command, and there is no password reset | Add an admin management page and a password reset |
 | Favorites, the compare list, and the directions starting point are saved only in the visitor's browser | Save favorites per account in the database |
@@ -440,17 +543,17 @@ Things to know before doing this: (1) `db.js` has no option for an encrypted dat
 | The login rate limit is kept in the server's memory, so it resets on restart | Keep the counters in a shared store such as Redis or the database |
 | The whole frontend, including the demo data and demo admin, is in one large `index.html` file, which is harder to maintain | Split it into modules or use a framework with a build step |
 | Data quality depends on the administrator. A listing is marked "Needs Verification" after 180 days, but nobody is reminded | Show the admin a list of outdated listings, send reminders, and let owners send update requests |
-| Only 12 listings are included, and some are incomplete (only 1 of the 12 has a phone number, and 10 have the extra "good to know" details). Each listing has one price per night, not a price range | Collect complete details from the owners, and add price ranges per room type |
+| Only 12 listings are included, and some are incomplete (only 1 of the 12 has a phone number, and 10 have the extra "good to know" details). Each listing has one price per night, not a price range. The data comes from public pages (Google, Facebook, and Agoda) and not from the owners | Collect complete and confirmed details from the owners, and add price ranges per room type |
 | The site depends on Google Maps, Google Fonts, and Facebook, so it needs an internet connection | Add a fallback message, or use an open map library |
 | Page addresses use `#` (for example `#accommodation-3`), which search engines and link previews handle poorly | Use real page addresses with server-side routes |
 | No booking, reviews, or owner accounts (out of scope in the proposal) | Add booking inquiries, visitor reviews, and owner accounts in a future version |
-| Each member has a separate local database, so changes made on one computer do not appear on another | Use one shared hosted database for the group |
+| Each member has a separate local database, so changes made on one computer do not appear on another | Use one shared hosted database for all team members |
 
 ## 7. Appendix: Source Code, API Documentation, and Supporting Documents
 
 **A. Source code repository** https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2
 
-**B. API documentation** The API endpoints, request and response examples, and validation rules are in Section 4.2 of this document and in Section 7 of the repository's `README.md`. They are implemented in [`server.js`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/server.js). There is no separate hosted API documentation (for example Swagger) yet.
+**B. API documentation** The API endpoints, request and response examples, and validation rules are in Section 4.2 of this document. They are implemented in [`server.js`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/server.js). There is no separate hosted API documentation (for example Swagger) yet.
 
 **C. Database schema** [`db/schema.sql`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/db/schema.sql) (tables, keys, and constraints). The 12 starting listings are in [`db/seed-data.json`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/db/seed-data.json), and [`scripts/setup.js`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/scripts/setup.js) loads them.
 
@@ -458,7 +561,7 @@ Things to know before doing this: (1) `db.js` has no option for an encrypted dat
 
 **E. Automation** [`.github/workflows/pages.yml`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/.github/workflows/pages.yml) (publishes the GitHub Pages demo).
 
-**F. Live demo** https://dric0zz.github.io/WEBSYS-FINAL-PROJ-G-2/ (view-only demo mode; the full Express and database version runs locally only)
+**F. Live demo** https://dric0zz.github.io/WEBSYS-FINAL-PROJ-G-2/ (view-only demo mode). The full Express and database version runs on a team member's computer and is made reachable online with a Cloudflare Tunnel (Section 5.5B).
 
 **G. Other supporting documents**
 

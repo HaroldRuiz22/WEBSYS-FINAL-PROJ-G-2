@@ -2,7 +2,7 @@
 
 Accommodation Directory for Antipolo, Rizal · Group 2 · ICS-01-304A
 
-This guide shows how to **run** and **operate** the Antripolo web system on Windows. For the design, API, and database details, see the technical documentation in `docs/`.
+This guide shows how to **run** and **operate** the Antripolo web system on Windows, and how to put it online with a Cloudflare Tunnel. For the design, API, and database details, see the technical documentation in `docs/`.
 
 **Live demo (view-only):** https://dric0zz.github.io/WEBSYS-FINAL-PROJ-G-2/
 
@@ -49,6 +49,8 @@ Copy the long text printed by the second command into `JWT_SECRET`. Fill in the 
 | `ADMIN_PASSWORD` | your admin password (8+ characters, not `admin123`) |
 | `PORT` | optional, default `3000` |
 
+Do not use the `#` character in any value (for example in a password). The `.env` loader treats `#` as the start of a comment and silently cuts the value there.
+
 Never upload `.env` to GitHub. It is already listed in `.gitignore`.
 
 ## 4. Create the database (once)
@@ -82,7 +84,32 @@ Open **http://localhost:3000**. Keep the terminal open while using the site. Pre
 
 ---
 
-## 6. How to operate the system
+## 6. Put the system online with Cloudflare Tunnel (optional)
+
+The full system runs on your computer. A **Cloudflare Tunnel** lets other people open it from the internet over HTTPS, without changing router settings or opening ports. The database stays on your computer and is never exposed.
+
+1. Do steps 1 to 5 first. The site must already work at http://localhost:3000.
+2. Install `cloudflared` (once):
+   ```
+   winget install --id Cloudflare.cloudflared
+   ```
+   Close and reopen the terminal afterwards.
+3. In `.env`, add `TRUST_PROXY=1`, then stop and restart `npm start`. This makes the login rate limit count each visitor's real address.
+4. Leave `npm start` running. Open a **second terminal** and run:
+   ```
+   cloudflared tunnel --url http://localhost:3000
+   ```
+5. The terminal prints an address ending in `trycloudflare.com`. Open it from any device to use the full system, including the real admin login.
+
+Good to know:
+- The site is online only while your computer is on, MariaDB is running, `npm start` is running, and the tunnel terminal is open. Press `Ctrl+C` in the tunnel terminal to take the site offline.
+- This quick tunnel gets a **new address every time** you start it. A permanent address needs a tunnel created in your Cloudflare account with your own domain (Cloudflare dashboard → Zero Trust → Networks → Tunnels), pointing to `http://localhost:3000`.
+- Photos uploaded by the admin are saved on your computer's disk.
+- Share the address only with the people who need it, and use a strong `ADMIN_PASSWORD` because the login is now reachable from the internet.
+
+---
+
+## 7. How to operate the system
 
 ### As a visitor (no login)
 
@@ -114,11 +141,11 @@ npm run create-admin -- other@example.com "a strong password"
 
 ### Demo mode (GitHub Pages)
 
-The live demo has no server or database. All visitor features work. To try the admin panel, press **Admin** and use the demo login shown in the dialog (`admin@antripolo.demo` / `demo1234`). Demo changes are saved only in your own browser and can be undone with **Reset demo data**. For the real system, follow steps 1 to 5.
+The live demo has no server or database. All visitor features work. To try the admin panel, press **Admin** and use the demo login shown in the dialog (`admin@antripolo.demo` / `demo1234`). Demo changes are saved only in your own browser and can be undone with **Reset demo data**. For the real system, follow steps 1 to 5 (and Section 6 to put it online).
 
 ---
 
-## 7. Commands
+## 8. Commands
 
 | Command | What it does |
 |---|---|
@@ -130,7 +157,7 @@ The live demo has no server or database. All visitor features work. To try the a
 
 ---
 
-## 8. Troubleshooting
+## 9. Troubleshooting
 
 | Message or problem | Fix |
 |---|---|
@@ -139,6 +166,7 @@ The live demo has no server or database. All visitor features work. To try the a
 | `ER_ACCESS_DENIED_ERROR` | `DB_USER` or `DB_PASS` in `.env` is wrong. `DB_PASS` must be the MariaDB root password. |
 | `JWT_SECRET is missing or still the placeholder value` | Put a real random secret (16+ characters) in `.env`. |
 | `EADDRINUSE` | Port 3000 is busy. Add `PORT=3001` to `.env` and open `http://localhost:3001`. |
+| Admin password is not accepted, although it matches `.env` | The password probably contains `#`, so only the part before it was used. Choose a password without `#`, then run `npm run create-admin -- email "new password"`. |
 | `.env` is ignored | Notepad may have saved it as `.env.txt`. Run `copy .env.example .env` again, then `notepad .env`. |
 | `No admin account created` | `ADMIN_EMAIL` or `ADMIN_PASSWORD` is missing or too weak. Fix `.env` and run `npm run setup` again, or use `npm run create-admin`. |
 | Cannot log in as admin | Check the email and password in `.env`. Reset with `npm run create-admin -- email "new password"`. After 10 wrong attempts, wait about 15 minutes. |
@@ -146,4 +174,8 @@ The live demo has no server or database. All visitor features work. To try the a
 | Yellow "Demo mode" note on my computer | You opened `index.html` as a file. Run `npm start` and use `http://localhost:3000`. |
 | Listings are missing or wrong | Run `npm run setup:reset`. |
 | Photo upload fails | Use JPEG, PNG, or WebP, up to 5 photos and 3 MB each. |
+| `'cloudflared' is not recognized` | Install it with `winget install --id Cloudflare.cloudflared`, then open a new terminal. |
+| Cloudflare address shows error 502 or a blank page | The server is not running. Start `npm start` first, and make sure the tunnel points to the same port (`http://localhost:3000`, or your `PORT`). |
+| The Cloudflare address stopped working | A quick tunnel gets a new address each time. Restart the tunnel command and use the new address. |
+| Too many login attempts, even for one person, through the tunnel | Add `TRUST_PROXY=1` to `.env` and restart `npm start`. |
 | "My location" does nothing | Allow location access in the browser, or type the starting point. |
