@@ -376,7 +376,7 @@ WEBSYS-FINAL-PROJ-G-2/
 
 ### 5.3 Development Workflow
 
-The code is kept in a GitHub repository (https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2) on the `main` branch. The project went through the stages described in Section 1.1. The team divided the work by role. Gzhean Aldric Roxas and Harold Ruiz built the frontend, and Roxas also created the backend and the database. Roxas additionally set up the repository workflow on GitHub, including the use of branches and the GitHub Actions workflow described below. The remaining members researched the topic and reviewed the system as it developed, giving feedback on its features and layout.
+The code is kept in a GitHub repository (https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2) on the `main` branch. The project went through the stages described in Section 1.1. The team divided the work by role. Gzhean Aldric Roxas and Harold Ruiz built the frontend, and Roxas also created the backend and the database. Katheirene Claire Balong and Roxas uploaded (pushed) the project files to the GitHub repository. Roxas additionally set up the repository workflow on GitHub, including the use of branches and the GitHub Actions workflow described below. The remaining members, Nathaniel Cabrito, Pauline Jean De Vega, Sean Allen Lovedorial, and Gem Loren Silverio, researched the topic and reviewed the system as it developed, giving feedback on its features and layout.
 
 **Automation.** `.github/workflows/pages.yml` runs on every push to `main` (and can be started by hand from the Actions tab). It uploads the `public/` folder and publishes it to GitHub Pages, so the demo updates every time `main` changes. The workflow does not run any tests.
 
