@@ -343,6 +343,8 @@ WEBSYS-FINAL-PROJ-G-2/
 ├── server.js                  Express app: API routes, validation, login, photo handling
 ├── db.js                      Database connection pool
 ├── db/
+├── docs/
+│   └── Group-2_Project_Proposal.pdf   Project proposal: the problem, objectives, users, scope, and core functions of the accommodation directory
 │   ├── schema.sql             Table definitions
 │   └── seed-data.json         The 12 starting listings
 ├── scripts/
