@@ -1,308 +1,149 @@
-# Antripolo – Accommodation Directory for Antipolo City
+# Antripolo – Setup Guide
 
-A web system that helps visitors find places to stay in Antipolo, Rizal. Visitors can browse, search and filter accommodations. An admin can add, edit, verify and remove listings. The listings are stored in a **MariaDB/MySQL database** and served through an **Express (Node.js) REST API**.
+Accommodation Directory for Antipolo, Rizal · Group 2 · ICS-01-304A
 
-> Group: _<group name>_ · Section: _<section>_ · Members: _<names>_
+This guide shows how to **run** and **operate** the Antripolo web system on Windows. For the design, API, and database details, see the technical documentation in `docs/`.
 
----
-
-## 1. Project overview
-
-| | |
-|---|---|
-| **Problem** | Information about places to stay in Antipolo is scattered across social media pages and is often outdated. |
-| **Intended users** | **Visitors/tourists** looking for a place to stay, and an **admin** who keeps the directory accurate. |
-| **Objectives** | Give visitors one place to compare accommodations; let the admin keep listings current; show how recently each listing was verified. |
-| **Scope** | Browse, search, filter and sort listings; view details, photos and a map; save favorites; admin login and listing management. |
-| **Out of scope** | Online booking and payments, visitor accounts, reviews. |
-
-### How users complete the main tasks
-- **Visitor:** open the site → browse or filter listings → open a listing to see photos, amenities, location and contact link → heart it to save it as a favorite.
-- **Admin:** click the admin button → log in → add, edit, verify or remove listings → changes are saved to the database and are visible to every visitor.
+**Live demo (view-only):** https://dric0zz.github.io/WEBSYS-FINAL-PROJ-G-2/
 
 ---
 
-## 2. System architecture
+## 1. Install the requirements (once)
+
+1. **Node.js (LTS)**: https://nodejs.org (install with the defaults; this also installs `npm`).
+2. **MariaDB**: *MariaDB Community Server → Windows (MSI Installer)* from https://mariadb.org/download.
+   - Set a **root password** and write it down (letters and numbers only).
+   - Keep *Install as service* and port **3306** as they are.
+   - MySQL 5.7/8 also works.
+3. **Git**: https://git-scm.com
+
+## 2. Get the project (once)
 
 ```
-┌──────────────────────────────┐        ┌───────────────────────────────┐
-│ FRONTEND (browser)           │        │ EXTERNAL SERVICES             │
-│ public/index.html            │───────►│ Google Fonts (DM Sans)        │
-│ HTML + CSS + vanilla JS SPA  │        │ Google Maps embed (iframe,    │
-│   also used for directions)   │
-│ hash router, search/filter,  │        │ Facebook pages (links)        │
-│ admin panel, favorites       │        └───────────────────────────────┘
-└──────────────┬───────────────┘
-               │  fetch()  JSON over HTTP  (/api/...)
-               ▼
-┌──────────────────────────────┐
-│ BACKEND / API (Node.js)      │  validates input, checks admin login (JWT),
-│ server.js  (Express)         │  saves uploaded photos to public/assets/uploads
-└──────────────┬───────────────┘
-               │  SQL (mysql2, parameterized queries)
-               ▼
-┌──────────────────────────────┐
-│ DATABASE (MariaDB / MySQL)   │  accommodations, amenities, photos, admins
-└──────────────────────────────┘
-```
-
-The browser keeps the loaded listings in memory and filters them there. Every change an admin makes goes through the API and is stored in the database.
-
-### Technologies used
-| Layer | Technology | Role |
-|---|---|---|
-| Frontend | HTML, CSS, JavaScript (no framework) | Single-page interface with a hash router |
-| Backend | Node.js 18+, Express 4 | REST API and static file server |
-| Database | MariaDB 10.3+ (tested on 10.11) or MySQL 5.7/8, `mysql2` driver | Stores listings, amenities, photos and admin accounts |
-| Security | `bcryptjs`, `jsonwebtoken`, `express-rate-limit` | Password hashing, login tokens, login rate limiting |
-| Config | `dotenv` | Reads secrets from `.env` |
-| External | Google Fonts, Google Maps embed, Facebook | Typeface, location map and route directions, listing contact page |
-
----
-
-## 3. Features
-
-**Visitors**
-- Browse all listings as cards; open a detail page for each (`#accommodation-<id>`)
-- Search by name or location; filter by type, price range and amenities; sort by price or rating
-- Photo gallery, amenities, check-in/out and house rules, embedded map, Facebook link
-- "Needs Verification" badge on listings not verified for 180 days
-- Favorites, saved per visitor in the browser
-- **Theme:** Light, Dark or System (follows the device setting live). Chosen from the header menu and remembered in the browser
-- **Compare:** tap the compare icon on any two listings (cards, quick view or detail page). A tray appears at the bottom; "Compare" opens a side-by-side page (price, rating, features, amenities, check-in/out, nearby, last updated) with the cheaper / higher-rated place highlighted. The URL (e.g. `#compare-1-3`) can be shared, and either place can be changed from the dropdowns
-- **Directions:** on a listing's page, type where you are starting from (or tap "My location"), pick car / public transit / walking, and the map shows the route to the accommodation. "Open directions in Google Maps" hands the route to the Google Maps app
-
-**Admin**
-- Login (email + password) with a 2-hour session
-- Add, edit, verify ("last updated" = today) and remove listings
-- Upload up to 5 photos per listing (resized in the browser, checked again on the server)
-
-**Input validation and error handling**
-- The server rejects bad input with HTTP 400 and a readable message: missing name or address, invalid type, negative price, invalid Facebook link, more than 5 photos, files that are not real JPEG/PNG/WebP images.
-- Wrong login returns 401, too many attempts returns 429, missing listing returns 404, oversized upload returns 413.
-- If the API cannot be reached, the page shows a clear error banner instead of an empty site.
-
----
-
-## 4. Project structure
-
-```
-antripolo/
-├── server.js              Express app: API routes, validation, auth, photo handling
-├── db.js                  MySQL/MariaDB connection pool
-├── db/
-│   ├── schema.sql         Table definitions
-│   └── seed-data.json     The 12 starting listings
-├── scripts/
-│   ├── setup.js           Creates database + tables, seeds listings, creates first admin
-│   └── create-admin.js    Adds an admin or resets a password
-├── public/
-│   ├── index.html         The website (frontend)
-│   └── assets/            Images (uploads/ holds admin-uploaded photos)
-├── .env.example           Template for your private settings
-├── .gitignore             Keeps .env and node_modules out of Git
-└── package.json
-```
-
----
-
-## 5. Setup on Windows (step by step)
-
-### A. Install the requirements (once)
-1. **Node.js (LTS)** – download from https://nodejs.org and install with the defaults. This also installs `npm`.
-2. **MariaDB** – download *MariaDB Community Server → Windows (MSI Installer)* from https://mariadb.org/download and run it.
-   - On the password screen, set a **root password** and write it down. Use letters and numbers only (avoid `#`, quotes and spaces).
-   - Leave *Install as service* and the default port **3306** unchanged. MariaDB then starts automatically with Windows.
-   - (MySQL 5.7/8 also works. XAMPP is not required.)
-3. **Git** (to clone the project) – https://git-scm.com
-
-### B. Get the project and install packages (once)
-```
-git clone https://github.com/YOUR-USERNAME/antripolo.git
-cd antripolo
+git clone https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2.git
+cd WEBSYS-FINAL-PROJ-G-2
 npm install
 ```
+
 Tip: to open a terminal in a folder, click the File Explorer address bar, type `cmd`, and press Enter.
 
-### C. Create your `.env` file (once)
+## 3. Create your `.env` file (once)
+
 ```
 copy .env.example .env
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 notepad .env
 ```
-Fill it in (no quotes, no spaces around `=`):
+
+Copy the long text printed by the second command into `JWT_SECRET`. Fill in the file with no quotes and no spaces around `=`:
 
 | Setting | Value |
 |---|---|
 | `DB_HOST` | `127.0.0.1` |
 | `DB_PORT` | `3306` |
 | `DB_USER` | `root` |
-| `DB_PASS` | the MariaDB root password you set during installation (not empty) |
+| `DB_PASS` | the MariaDB root password (not empty) |
 | `DB_NAME` | `antripolo` |
-| `JWT_SECRET` | the long text printed by the `node -e` command above |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | the admin login you want (password 8+ characters, not `admin123`) |
+| `JWT_SECRET` | the long random text (16+ characters) |
+| `ADMIN_EMAIL` | your admin email |
+| `ADMIN_PASSWORD` | your admin password (8+ characters, not `admin123`) |
+| `PORT` | optional, default `3000` |
 
-### D. Create the database (once)
+Never upload `.env` to GitHub. It is already listed in `.gitignore`.
+
+## 4. Create the database (once)
+
 ```
 npm run setup
 ```
+
 Expected output:
+
 ```
 Database "antripolo" is ready.
 Tables are ready.
 Seeded 12 listings.
 Admin account created for you@example.com.
 ```
-This creates the database and tables, loads the 12 listings, and creates your admin account with a hashed password. It is safe to run again and never overwrites existing data.
 
-### E. Run the site (every time)
+This creates the database and tables, loads the 12 listings, and creates your admin account. It is safe to run again and never overwrites existing data.
+
+## 5. Run the system (every time)
+
 ```
 npm start
 ```
-Open **http://localhost:3000**. Keep the terminal open while using the site; press `Ctrl+C` to stop. Do not open `index.html` by double-clicking it, because the page loads its data from the API.
 
-### Other commands
+Open **http://localhost:3000**. Keep the terminal open while using the site. Press `Ctrl+C` to stop it.
+
+- Check that everything works: **http://localhost:3000/api/health** should show `{"ok":true}`.
+- Do not open `index.html` by double-clicking it. That only shows demo mode.
+- When you come back later: make sure MariaDB is running, open a terminal in the project folder, and run `npm start`. You do not need to repeat steps 1 to 4.
+
+---
+
+## 6. How to operate the system
+
+### As a visitor (no login)
+
+1. Go to **Accommodations**.
+2. Type a location, set a minimum and maximum price, and press **Search**. Use the type chips (Resorts, Hotels, Inns, Homestays, Favorite), the amenity filters, and the sort menu. Press **Reset** to clear them.
+3. Press a card to see the full details: photos, price per night, rating, address, amenities, house rules, nearby places, and map.
+4. Press **Contact now** for the phone number, or open the listing's Facebook page. The system does not take bookings.
+5. Press the heart to save a favorite.
+6. Press the compare icon on two listings, then **Compare** in the tray at the bottom, to see them side by side.
+7. For directions, type a starting point or press **My location**, choose car, public transit, or walking, and follow the route on the map.
+8. Use the theme menu in the header for Light, Dark, or System.
+
+A listing marked **Needs Verification** has not been updated for more than 180 days. Confirm the price with the owner first.
+
+### As the administrator
+
+1. Click **Admin** in the header and log in with your `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The login lasts 2 hours.
+2. **Add:** press **Add listing**, fill in the form (name, type, price per night, address, contact number, rating, Facebook link, description, amenities), add up to 5 photos (JPEG, PNG, or WebP, 3 MB each), and save.
+3. **Edit:** choose **Edit** on a row, change the fields, and save.
+4. **Verify:** after confirming the details with the owner, press **Verify**. This sets "last updated" to today and removes the "Needs Verification" label.
+5. **Remove:** press **Remove** and confirm. The listing, its amenities, and its photos are deleted.
+6. **Log out** when done.
+
+Add another admin or reset a password:
+
+```
+npm run create-admin -- other@example.com "a strong password"
+```
+
+### Demo mode (GitHub Pages)
+
+The live demo has no server or database. All visitor features work. To try the admin panel, press **Admin** and use the demo login shown in the dialog (`admin@antripolo.demo` / `demo1234`). Demo changes are saved only in your own browser and can be undone with **Reset demo data**. For the real system, follow steps 1 to 5.
+
+---
+
+## 7. Commands
+
 | Command | What it does |
 |---|---|
-| `npm run setup:reset` | Drops the listing tables and reloads the original 12 (admin accounts are kept) |
-| `npm run create-admin -- you@example.com "new password"` | Adds an admin or resets a password |
+| `npm start` | Starts the website and API |
+| `npm run setup` | Creates the database, tables, 12 listings, and first admin (safe to repeat) |
+| `npm run setup:reset` | Reloads the original 12 listings (admin accounts are kept) |
+| `npm run create-admin -- email "password"` | Adds an admin or resets a password |
+| `npm run export-static` | Writes the listings from the database to `public/data/accommodations.json` |
 
 ---
 
-## 6. Development workflow (Git and GitHub)
+## 8. Troubleshooting
 
-- `main` is the stable branch. Nobody commits directly to it.
-- Each task is done on its own branch, then merged by a **Pull Request** that another member reviews.
-```
-git pull                              # get the latest work first
-git checkout -b feature/short-name    # one branch per task
-git add .
-git commit -m "Describe what changed"
-git push -u origin feature/short-name
-```
-Then open a Pull Request on GitHub and merge it into `main` after review.
-
-- **Never commit `.env`.** It contains passwords and is already listed in `.gitignore`. Each member creates their own `.env`.
-- **Each member has their own local database.** The structure and starting listings come from `db/schema.sql` and `db/seed-data.json`, so everyone starts with the same data. Listings added on one computer do not appear on another, unless the project is deployed with a shared hosted database.
-- **CI/CD:** none is implemented. A possible next step is a GitHub Actions workflow that runs `npm install` and checks the code on every Pull Request.
-
----
-
-## 7. API documentation
-
-Base URL: `http://localhost:3000`. All responses are JSON. Errors look like `{ "error": "message" }`.
-
-| Method & endpoint | Access | Purpose |
-|---|---|---|
-| `GET /api/accommodations?type=&q=&min=&max=` | Public | List listings, optionally filtered by type, search text and price range |
-| `GET /api/accommodations/:id` | Public | One listing |
-| `POST /api/admin/login` | Public (10 attempts / 15 min) | Body `{ email, password }` → returns `{ token }` |
-| `POST /api/accommodations` | Admin | Add a listing → 201 with the saved listing |
-| `PUT /api/accommodations/:id` | Admin | Edit a listing |
-| `POST /api/accommodations/:id/verify` | Admin | Set "last updated" to today |
-| `DELETE /api/accommodations/:id` | Admin | Remove a listing → 204 |
-| `GET /api/health` | Public | Checks the server and database connection |
-
-Admin requests must send the header `Authorization: Bearer <token>`.
-
-**Example – add a listing**
-```http
-POST /api/accommodations
-Authorization: Bearer <token>
-Content-Type: application/json
-
-{ "name": "Sample Inn", "type": "Inn", "address": "1 Main St, Antipolo, Rizal",
-  "price": 1500, "rating": 4.2, "amenities": ["WiFi", "Parking"], "photos": [] }
-```
-
-**Validation rules:** `name` is required (max 120 characters); `type` is one of Resort, Hotel, Inn, Homestay; `address` is required (max 255); `price` is a non-negative number; `rating` is 0–5; `facebook` must start with http(s)://; up to 12 amenities; up to 5 photos (JPEG, PNG or WebP, max 3 MB each).
-
----
-
-## 8. Database
-
-Four tables, defined in `db/schema.sql`:
-
-| Table | Main columns | Notes |
-|---|---|---|
-| `accommodations` | id, name, type, address, price, img, description, rating, phone, facebook, info (JSON), updated | One row per listing |
-| `amenities` | accommodation_id, label, sort_order | Deleted automatically with its listing |
-| `photos` | accommodation_id, url, sort_order | Deleted automatically with its listing |
-| `admins` | email, password_hash | Passwords are stored as bcrypt hashes only |
-
-**How data moves:** the page calls `GET /api/accommodations` once at load. The server reads the tables and returns each listing with its amenities and photos. When the admin saves a change, the browser sends it to the API, the server validates it and writes it in a database transaction, and the browser updates its in-memory copy with the saved result.
-
----
-
-## 9. Security notes
-- All SQL uses parameter placeholders, so user input is never joined into a query.
-- Admin passwords are hashed with bcrypt, and login tokens are signed and expire after 2 hours.
-- Uploaded files are checked by their real contents, not their file name.
-- `.env` is never committed. Changing `JWT_SECRET` logs every admin out.
-- When deployed, serve the site over **HTTPS**, otherwise the password and token travel in clear text.
-
----
-
-## 10. Deployment approach
-1. Push the project to GitHub (`.gitignore` already excludes `.env` and `node_modules`).
-2. Create a hosted MySQL/MariaDB database with a provider of your choice.
-3. On a Node host (for example Render or Railway): build command `npm install`, start command `npm start`. Add the `.env` values as environment variables, plus `TRUST_PROXY=1`.
-4. Run `npm run setup` once against the hosted database (from your computer using the hosted `DB_*` values, or from the host's shell).
-5. **Uploaded photos:** many free hosts erase the disk on each redeploy. Attach a persistent disk to `public/assets/uploads`, or move uploads to cloud storage later.
-
----
-
-## 11. Known limitations and proposed improvements
-
-| Limitation | Proposed improvement |
+| Message or problem | Fix |
 |---|---|
-| Only one kind of account (admin); visitors cannot register | Visitor accounts with saved favorites on the server |
-| Favorites are stored per browser | Store favorites per account in the database |
-| Uploaded photos are stored on the server's disk | Move to cloud storage (Cloudinary, S3) |
-| The whole listing set is loaded at once and filtered in the browser | Server-side pagination and filtering (the API already supports filters) |
-| No online booking, reviews or ratings from visitors | Add reviews and booking inquiries |
-| No automated test suite or CI/CD pipeline in the repository | Add tests and a GitHub Actions workflow |
-| Each developer has a separate local database | Use one shared hosted database for the team |
-| Map and fonts need an internet connection | Add a fallback when external services are unavailable |
-
----
-
-## 12. Troubleshooting
-
-| Message | Fix |
-|---|---|
-| `'npm' is not recognized` | Node.js is not installed, or the terminal was opened before installing it. Install it and open a new terminal. |
+| `'npm' is not recognized` | Install Node.js, then open a new terminal. |
 | `ECONNREFUSED` | MariaDB is not running. Press Win+R, type `services.msc`, find **MariaDB**, right-click → Start. |
-| `ER_ACCESS_DENIED_ERROR` | `DB_USER` or `DB_PASS` in `.env` is wrong. With MariaDB, `DB_PASS` must be the root password you set. |
-| `JWT_SECRET is missing…` | Put a real random secret in `.env`. |
-| `EADDRINUSE` | Port 3000 is in use. Add `PORT=3001` to `.env` and open `http://localhost:3001`. |
-| `.env` not found or ignored | Notepad may have saved it as `.env.txt`. Run `copy .env.example .env` again, then `notepad .env`. |
-| Page shows "couldn't load the listings" | Open `http://localhost:3000` (not the file), make sure `npm start` is running, and check `http://localhost:3000/api/health` shows `{"ok":true}`. |
-
----
-
-## 13. Appendix
-
-| Item | Link |
-|---|---|
-| Source code repository | _https://github.com/YOUR-USERNAME/antripolo_ |
-| API documentation | Section 7 of this README |
-| Database schema | `db/schema.sql` |
-| Starting data | `db/seed-data.json` |
-| System architecture diagram | Section 2 of this README (add a diagram image to the repo if required) |
-| Other supporting documents | _add links here (proposal, user manual, slides)_ |
-
-
----
-
-## Static demo on GitHub Pages (view-only)
-
-The same `public/index.html` also runs without the backend. On GitHub Pages (or any host with no `/api`) it reads the listings from `public/data/accommodations.json`, and the **Admin** button is hidden. Browsing, search, filters, sorting, details, photos, maps, favorites and compare all work. Admin login, adding/editing listings and photo uploads do **not** (they need the Express + MySQL server).
-
-**Publish it**
-1. Push this repo to GitHub (the `.github/workflows/pages.yml` workflow is included).
-2. In the repo go to **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Push to `main` (or run the workflow from the **Actions** tab). The site appears at `https://<your-username>.github.io/<repo-name>/`.
-
-**Keep the demo in sync with your database**
-Run `npm run export-static` (needs MySQL running and `.env` filled in), then commit and push `public/data/accommodations.json`. Photos uploaded through the admin panel live in `public/assets/uploads/`, which is git-ignored, so commit them too if you want them to show on the demo.
+| `ER_ACCESS_DENIED_ERROR` | `DB_USER` or `DB_PASS` in `.env` is wrong. `DB_PASS` must be the MariaDB root password. |
+| `JWT_SECRET is missing or still the placeholder value` | Put a real random secret (16+ characters) in `.env`. |
+| `EADDRINUSE` | Port 3000 is busy. Add `PORT=3001` to `.env` and open `http://localhost:3001`. |
+| `.env` is ignored | Notepad may have saved it as `.env.txt`. Run `copy .env.example .env` again, then `notepad .env`. |
+| `No admin account created` | `ADMIN_EMAIL` or `ADMIN_PASSWORD` is missing or too weak. Fix `.env` and run `npm run setup` again, or use `npm run create-admin`. |
+| Cannot log in as admin | Check the email and password in `.env`. Reset with `npm run create-admin -- email "new password"`. After 10 wrong attempts, wait about 15 minutes. |
+| Red banner: listings could not be loaded | Open `http://localhost:3000` (not the file), make sure `npm start` is running, and check `/api/health`. |
+| Yellow "Demo mode" note on my computer | You opened `index.html` as a file. Run `npm start` and use `http://localhost:3000`. |
+| Listings are missing or wrong | Run `npm run setup:reset`. |
+| Photo upload fails | Use JPEG, PNG, or WebP, up to 5 photos and 3 MB each. |
+| "My location" does nothing | Allow location access in the browser, or type the starting point. |
