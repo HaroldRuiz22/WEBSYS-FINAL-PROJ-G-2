@@ -22,9 +22,9 @@ Subject: ITE212 · Instructor: Rodelio Arenas
 
 ### 1.1 Overview
 
-Antripolo is a web application that helps visitors find places to stay in Antipolo, Rizal. Tourists, pilgrims, and families on a short getaway used to look for resorts, inns, and homestays on their own. The listings were spread across social media pages, travel websites, and word of mouth, so visitors had to compare prices and locations by hand. A family could find one resort with no price, another with an old rate, and a homestay whose only contact was a personal account. In our proposal we assumed that many listed prices were outdated, that some small homestays had no online presence at all, and that visitors often gave up comparing and chose the first option they found. Antripolo puts the listings in one directory where they can be browsed, searched, filtered, sorted, and compared.
+Antripolo is a website for finding places to stay in Antipolo, Rizal. Tourists, pilgrims, and families on a short getaway used to look for resorts, inns, and homestays on their own. The listings were spread across social media pages, travel websites, and word of mouth, so visitors had to compare prices and locations by hand. A family could find one resort with no price, another with an old rate, and a homestay whose only contact was a personal account. In our proposal we assumed that many listed prices were outdated, that some small homestays had no online presence at all, and that visitors often gave up comparing and chose the first option they found. Antripolo puts the listings in one directory where they can be browsed, searched, filtered, sorted, and compared.
 
-The system has two roles that use it directly. **Visitors** do not need an account. They can browse the directory, search and filter the listings, open the details of each place, save favorites, compare two places, and see directions. An **administrator** logs in to a restricted panel where listings are added, edited, verified, and removed. Resort, inn, and homestay owners do not use the system themselves. They give their details to the administrator. The system does not take bookings, so visitors contact the owner directly.
+Two kinds of people use the system directly. **Visitors** do not need an account. They can browse the directory, search and filter the listings, read the full details of any place, save favorites, compare two places, and see directions. An **administrator** signs in to a protected panel to add, edit, verify, and remove listings. Resort, inn, and homestay owners do not use the system themselves. They give their details to the administrator. Bookings are not handled here, so visitors contact the owner directly.
 
 We built the system in stages. The first version was a front end only, with the listings written inside the page and admin changes kept in one browser. The second version added a backend API (Node.js and Express), a MariaDB/MySQL database, and a secure admin login, so that all visitors see the same data. Later updates added the light/dark/system theme, the compare feature, and directions. The last stage added a **static demo mode** so the project can be shown on GitHub Pages, where there is no server or database.
 
@@ -56,11 +56,11 @@ The proposal defined four core functions. Visitors use the first three, and the 
 
 The main information kept for each listing is its name, type, location, price, contact number, photos, and the date it was last updated.
 
-Two operating rules apply. First, only the administrator can add, edit, or remove listings, and every change needs a valid login. Second, a listing that has not been updated for more than 180 days is flagged **"Needs Verification"** so visitors know its details may be outdated. There is no public sign-up. Admin accounts are created with a setup command.
+The system follows two rules. Only the administrator can add, edit, or remove listings, and every change needs a valid login. In addition, any listing that has gone more than 180 days without an update is flagged **"Needs Verification"**, so visitors know its details may be outdated. There is no public sign-up; admin accounts are created with a setup command.
 
 **Out of scope** (as in the proposal): online booking and payment, user reviews and ratings, and GPS navigation.
 
-**Note on scope.** The final system goes beyond the proposal in a few places:
+**Changes from the proposal.** The final system differs from the proposal in a few places:
 
 - Visitors can also filter by type and amenities, sort the results, mark favorites, open a quick view of a listing, **compare two places**, and switch between light, dark, and system themes.
 - The proposal listed GPS navigation as out of scope and said no external system exchanges information with the system. The final version shows a route on a **Google Maps embed** and has a "My location" button that uses the browser's own location feature. This is not our own navigation system. The listing data is not shared with Google. The site also loads fonts from Google Fonts and links to each place's Facebook page.
@@ -70,10 +70,10 @@ Two operating rules apply. First, only the administrator can add, edit, or remov
 
 ## 2. System Architecture: Frontend, Backend/API, Database, and External Services
 
-Antripolo uses a three-tier setup: a browser-based frontend, an Express backend that serves a REST API, and a MariaDB/MySQL database. The frontend also uses a few external services for fonts, maps, and links.
+Antripolo is built in three tiers. A browser-based frontend talks to an Express server that exposes a REST API, and the server keeps its data in a MariaDB/MySQL database. The frontend also relies on a few external services for fonts, maps, and links.
 
 ```
-+--------------------+     HTTP / JSON      +----------------------+      SQL (mysql2)      +-------------------+
++--------------------+    JSON over HTTP    +----------------------+     SQL via mysql2     +-------------------+
 |  FRONTEND          |  /api/*              |  BACKEND / API       |   connection pool      |  DATABASE         |
 |  HTML + CSS +      | -------------------> |  Node.js + Express   | ---------------------> |  MariaDB / MySQL  |
 |  vanilla JS (SPA)  | <------------------- |  JWT login, bcrypt   | <--------------------- |  4 tables         |
@@ -99,7 +99,7 @@ Repository (main) --push--> GitHub Actions (pages.yml) --publishes public/--> Gi
 Visitor's browser <-- index.html (12 listings built in, demo admin saved in this browser) --+
 ```
 
-| Layer | Technology | What it does |
+| Layer | Technology used | Role in the system |
 | --- | --- | --- |
 | Frontend | HTML, CSS, JavaScript (no framework), one `index.html` | Pages, search and filters, compare, directions, theme menu, admin panel, calling the API |
 | Backend | Node.js 18+, Express 4, jsonwebtoken, bcryptjs, express-rate-limit, dotenv | REST API, admin login, validation, photo upload, serving the website files |
@@ -134,7 +134,7 @@ While the list loads, skeleton placeholders are shown. If nothing matches, the p
 
 **Quick view.** A card can open a small window with the main photo, address, starting price, star rating, a few amenities, and a short description, without leaving the list. It has buttons for "View full details" and for the accommodation's Facebook page.
 
-**Accommodation details page.** Clicking a card opens the full page with the photo gallery (with a full-screen viewer), the price per night, rating, address, and the "last updated" date. It has these sections: *About this place*, *Best for*, *Good to know* (check-in, check-out, and house rules), *Nearby*, *Amenities*, *Location* (map), and *You may also like*. A **Contact now** button shows and copies the accommodation's phone number, and its Facebook page can be opened from the page. If a listing has no phone number yet, the page says the accommodation can be reached through Facebook.
+**Accommodation details page.** Selecting a card opens a full page with the photo gallery (with a full-screen viewer), the price per night, rating, address, and the "last updated" date. It has these sections: *About this place*, *Best for*, *Good to know* (check-in, check-out, and house rules), *Nearby*, *Amenities*, *Location* (map), and *You may also like*. A **Contact now** button shows and copies the accommodation's phone number, and its Facebook page can be opened from the page. If a listing has no phone number yet, the page says the accommodation can be reached through Facebook.
 
 **Directions.** On the details page, the visitor types where they are starting from, or presses "My location", then chooses car, public transit, or walking. The map shows the route to the accommodation, and "Open directions in Google Maps" opens the route in the Google Maps app. The last starting point is remembered in the browser.
 
@@ -184,7 +184,7 @@ The admin panel opens from the **Admin** button in the header and is only usable
 1. The administrator logs in. The frontend sends `POST /api/admin/login`, and the server returns a signed token.
 2. The panel shows a listing marked "Needs Verification".
 3. The administrator checks the information with the owner and clicks **Verify**.
-4. The frontend sends `POST /api/accommodations/:id/verify` with the header `Authorization: Bearer <token>`.
+4. The page calls `POST /api/accommodations/:id/verify` and attaches the header `Authorization: Bearer <token>`.
 5. The server checks the token, sets `updated` to today's date, and returns the saved listing.
 6. The table and the public pages update, and the label disappears.
 
@@ -217,9 +217,9 @@ The admin panel opens from the **Admin** button in the header and is only usable
 
 ## 4. API and Database Integration Details
 
-### 4.1 How the Frontend Talks to the API
+### 4.1 Frontend-to-API Communication
 
-The frontend has one helper object, `API`, with a function `API.call(method, path, body)` that wraps `fetch`. It sends JSON, adds the `Authorization: Bearer <token>` header when the administrator is logged in, and throws an error with the server's message when the response is not OK. The rest of the page does not call `fetch` for data by itself.
+All network requests go through a single helper, `API.call(method, path, body)`, which is a thin wrapper around `fetch`. It sends and receives JSON, attaches the `Authorization: Bearer <token>` header while the administrator is logged in, and raises an error carrying the server's message whenever a response comes back with a failure status. No other part of the page fetches data on its own.
 
 At start-up, `loadAccommodations()` calls `GET /api/accommodations` and stores the result in an in-memory list. The first screen is only drawn after the data has arrived (or has failed, in which case the error banner is shown). The visitor features (search, filters, sorting, compare, quick view) work on this list. The admin actions go through the API first, and the list is updated with the record the server sends back, so what the screen shows always matches the database.
 
@@ -229,11 +229,11 @@ The login token is kept in `sessionStorage`, so it disappears when the browser t
 
 ### 4.2 API Endpoints
 
-The full list of routes in `server.js`. All requests and responses use JSON, and errors look like `{ "error": "message" }`.
+Every route defined in `server.js` is listed below. Requests and responses are JSON, and errors are returned as `{ "error": "message" }`.
 
-| Method | Endpoint | Access | Purpose |
+| HTTP method | Route | Who can call it | What it does |
 | --- | --- | --- | --- |
-| GET | `/api/health` | Public | Check if the API and the database are running |
+| GET | `/api/health` | Public | Confirm that the server is up and the database responds |
 | GET | `/api/accommodations` | Public | List all listings (optional filters: `type`, `q`, `min`, `max`) |
 | GET | `/api/accommodations/:id` | Public | Get one listing |
 | POST | `/api/admin/login` | Public (rate limited) | Log in with email and password, returns a token |
@@ -242,7 +242,7 @@ The full list of routes in `server.js`. All requests and responses use JSON, and
 | POST | `/api/accommodations/:id/verify` | Admin | Set "last updated" to today |
 | DELETE | `/api/accommodations/:id` | Admin | Delete a listing with its amenities and photos (returns 204) |
 
-Protected routes use a middleware function, `requireAdmin`, which reads the `Authorization: Bearer` header and answers 401 when the token is missing, wrong, or expired. Login attempts are limited to 10 per 15 minutes for each visitor address.
+Admin-only routes pass through a middleware function, `requireAdmin`. It reads the `Authorization: Bearer` header and responds with 401 if the token is absent, invalid, or expired. The login route is limited to 10 attempts per 15 minutes for each visitor address.
 
 **Filters on the list.** `type` (Resort, Hotel, Inn, or Homestay), `q` (searches the name and address), `min` and `max` (price). The current website loads everything once and filters in the browser, but the API already supports these filters.
 
@@ -302,14 +302,14 @@ Authorization: Bearer <token>
 
 ### 4.3 Database Design
 
-The database is named `antripolo`. It has four tables, defined in `db/schema.sql`.
+The data lives in a database called `antripolo`, which has four tables defined in `db/schema.sql`.
 
-| Table | Main columns | Notes |
+| Table | Key columns | Details |
 | --- | --- | --- |
 | `accommodations` | id, name, type, address, price, img, description, rating, phone, facebook, info, updated, created\_at | `type` is `Resort`, `Hotel`, `Inn`, or `Homestay`; `price` is a whole number of pesos; `rating` is `DECIMAL(2,1)`; `updated` is a date used for the "Needs Verification" rule; indexes on `type` and `price` |
 | `amenities` | id, accommodation\_id, label, sort\_order | One row per amenity, kept in order |
 | `photos` | id, accommodation\_id, url, sort\_order | One row per photo; the first photo is the main one |
-| `admins` | id, email, password\_hash, created\_at | `email` is unique; only the bcrypt hash of the password is stored |
+| `admins` | id, email, password\_hash, created\_at | each email can be used only once; only the bcrypt hash of the password is kept |
 
 The `info` column of `accommodations` is a JSON field for the extra details shown on the details page: `ci` (check-in), `co` (check-out), `rules`, `near` (nearby places), and `best` (best for).
 
@@ -326,9 +326,9 @@ admins                              (stand-alone; used only for login)
 
 **Source of the listing data.** The 12 starting listings were compiled from public information on three sources: **Google**, **Facebook**, and **Agoda**. The details of each place (name, address, price per night, rating, amenities, description, photos, and, where available, contact details) were collected from these sources and entered into `db/seed-data.json`. Each listing's Facebook link points to that place's own page. The data comes from public pages and was not supplied by the owners, so some details, especially prices, may differ from the current ones. The starting data carries the "last updated" date of 15 November 2026. The 180-day "Needs Verification" rule and the administrator's Verify button exist to handle this limitation. Photos and descriptions belong to their respective owners and sources, and they are used in this project for academic purposes only.
 
-### 4.4 Database Connection
+### 4.4 Connecting to the Database
 
-The backend connects through a `mysql2` connection pool (`db.js`) with a limit of 10 connections. The connection settings (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`) are read from the `.env` file. All queries use placeholders (`?`), so values typed by users are never joined into the SQL text, which protects against SQL injection. The search text for `q` also has its `%` and `_` characters escaped.
+`db.js` creates a `mysql2` connection pool capped at 10 connections. Its settings (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`) come from the `.env` file. Every query is written with `?` placeholders, so anything a user types is passed as a value and never becomes part of the SQL text, which prevents SQL injection. In the `q` search, the `%` and `_` characters are also escaped.
 
 Adding or editing a listing uses a **transaction**: the listing row, its amenities, and its photos are saved together, or nothing is saved. If any step fails, the changes are rolled back and any image files saved during that request are removed.
 
@@ -355,7 +355,7 @@ WEBSYS-FINAL-PROJ-G-2/
 │   ├── data/accommodations.json   Listings exported from the database
 │   └── assets/                Images (uploads/ holds photos added by the admin)
 ├── .github/workflows/pages.yml    GitHub Actions: publishes the demo to GitHub Pages
-├── .env.example               Sample environment settings
+├── .env.example               Template for the environment settings
 ├── .gitignore                 Keeps .env, node_modules, and uploads out of Git
 ├── package.json
 └── README.md
@@ -363,11 +363,11 @@ WEBSYS-FINAL-PROJ-G-2/
 
 ### 5.2 Security Implementation
 
-- Admin passwords are hashed with **bcryptjs** and never stored as plain text. Login compares against a dummy hash when the email does not exist, so a wrong email and a wrong password look and take the same.
-- Login returns a signed **JSON Web Token** (HS256) that expires after 2 hours. The server will not start if `JWT_SECRET` is missing, shorter than 16 characters, or still the sample value.
+- Admin passwords are stored only as **bcryptjs** hashes, never as readable text. Login compares against a dummy hash when the email does not exist, so a wrong email and a wrong password look and take the same.
+- Login returns a signed **JSON Web Token** (HS256) that expires after 2 hours. The server refuses to start if `JWT_SECRET` is missing, shorter than 16 characters, or still the sample value.
 - Login is **rate limited** to 10 attempts per 15 minutes for each address, and the error message does not say whether the email or the password was wrong.
 - All SQL uses placeholders (no string-built queries).
-- Inputs are validated on the server: required fields, length limits, allowed types, non-negative price, valid links, and a list of allowed photo sources. Links starting with `javascript:` and path tricks such as `assets/../` are rejected.
+- The server checks every input: required fields, length limits, allowed types, a non-negative price, valid links, and a list of allowed photo sources. Links starting with `javascript:` and path tricks such as `assets/../` are rejected.
 - Uploaded photos are checked by their **real file contents** (the first bytes of the file), not by their name or claimed type, and are saved under random file names.
 - Secrets (`JWT_SECRET`, the database password) are kept in the `.env` file, which is listed in `.gitignore`, so it is not uploaded to GitHub.
 - The server only serves the `public/` folder, so `.env` and the source code cannot be downloaded.
@@ -382,9 +382,9 @@ The code is kept in a GitHub repository (https://github.com/dric0zZ/WEBSYS-FINAL
 
 **Testing.** The system was checked with 37 API tests and 21 browser tests, and all of them passed (Section 5.6). The tests are scripts that were run for this report. They are not stored in the repository and are not run automatically by GitHub Actions.
 
-Useful npm scripts:
+The npm scripts used in this project:
 
-| Command | Purpose |
+| Command | What it does |
 | --- | --- |
 | `npm start` | Start the server (website and API) |
 | `npm run setup` | Create the database and tables, load the 12 listings, create the first admin |
@@ -392,7 +392,7 @@ Useful npm scripts:
 | `npm run create-admin -- email "password"` | Add an admin or reset a password |
 | `npm run export-static` | Write the listings from the database to `public/data/accommodations.json` |
 
-### 5.4 Setup and Local Deployment (Windows)
+### 5.4 Installing and Running Locally (Windows)
 
 The steps below describe how the full system is installed and run on a Windows computer.
 
@@ -403,7 +403,7 @@ The steps below describe how the full system is installed and run on a Windows c
    cd WEBSYS-FINAL-PROJ-G-2
    npm install
    ```
-3. Copy `.env.example` to `.env` and fill it in: `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_USER=root`, `DB_PASS` (the MariaDB root password), `DB_NAME=antripolo`, `JWT_SECRET` (a long random string), and `ADMIN_EMAIL` and `ADMIN_PASSWORD` (the administrator login that will be created, with a password of 8 or more characters).
+3. Create `.env` as a copy of `.env.example` and fill it in: `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_USER=root`, `DB_PASS` (the MariaDB root password), `DB_NAME=antripolo`, `JWT_SECRET` (a long random string), and `ADMIN_EMAIL` and `ADMIN_PASSWORD` (the administrator login that will be created, with a password of 8 or more characters).
    A random secret can be made with: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 4. Run `npm run setup`. It should print that the database is ready, that 12 listings were loaded, and that the admin account was created.
 5. Run `npm start` and open **http://localhost:3000**. The website must be opened through the server and not by double-clicking `index.html` (which would only show the demo mode).
@@ -529,16 +529,16 @@ Groups: A = reading and filtering, B = login and access control, C = adding, edi
 
 | Limitation | Proposed improvement |
 | --- | --- |
-| The full system is online only through a Cloudflare Tunnel to a local computer, so it is available only while that computer, MariaDB, the server, and the tunnel are running. The permanent online version has not been deployed | Host the server and a hosted database, following the plan in Section 5.5C |
+| The full system is online only through a Cloudflare Tunnel to a local computer, so it is available only while that computer, MariaDB, the server, and the tunnel are running. The permanent online version has not been deployed | Move to permanent hosting by following the plan in Section 5.5C |
 | `db.js` cannot use an encrypted database connection or a single connection URL, which most hosted databases need | Add TLS and `DATABASE_URL` options |
 | The demo data is a copy built into `index.html`, so it must be updated by hand when the listings change. `npm run export-static` only writes `public/data/accommodations.json`, which the page no longer reads | Make the export script update the page's data, or let the page load the JSON file |
 | The demo admin login is visible in the page and only changes the visitor's own browser | Keep it labeled as a demo, or hide it behind a switch when the full system is live |
 | The tests in Section 5.6 are not stored in the repository, and the only GitHub Actions workflow publishes the demo without running any checks | Add the API tests to the repository and a workflow that runs them on every push and Pull Request |
 | Branches are used, but nothing is checked automatically before changes reach `main`, and the Pages workflow publishes on every push | Require a reviewed Pull Request and passing tests before merging into `main` |
-| There is only one kind of account (admin). Admin accounts are created with a command, and there is no password reset | Add an admin management page and a password reset |
+| Only one account type exists (admin). Admins are created from the command line and cannot reset a forgotten password | Add an admin management page and a password reset |
 | Favorites, the compare list, and the directions starting point are saved only in the visitor's browser | Save favorites per account in the database |
 | The page loads all listings and filters them in the browser. This is fast for 12 listings but would be slow with thousands | Use the API filters that already exist, and add pagination |
-| Uploaded photos are saved on the server's disk, which many hosts erase on redeploy. In the demo, photos are stored in the browser's limited storage | Use cloud storage (for example Cloudinary or Amazon S3) |
+| Uploaded photos live on the server's own disk, which many hosts wipe on redeploy. In the demo, photos sit in the browser's limited storage | Use cloud storage (for example Cloudinary or Amazon S3) |
 | The admin token is kept in `sessionStorage` and cannot be cancelled before it expires (2 hours) | Use an HTTP-only cookie with a logout that cancels the session |
 | The login rate limit is kept in the server's memory, so it resets on restart | Keep the counters in a shared store such as Redis or the database |
 | The whole frontend, including the demo data and demo admin, is in one large `index.html` file, which is harder to maintain | Split it into modules or use a framework with a build step |
@@ -546,24 +546,24 @@ Groups: A = reading and filtering, B = login and access control, C = adding, edi
 | Only 12 listings are included, and some are incomplete (only 1 of the 12 has a phone number, and 10 have the extra "good to know" details). Each listing has one price per night, not a price range. The data comes from public pages (Google, Facebook, and Agoda) and not from the owners | Collect complete and confirmed details from the owners, and add price ranges per room type |
 | The site depends on Google Maps, Google Fonts, and Facebook, so it needs an internet connection | Add a fallback message, or use an open map library |
 | Page addresses use `#` (for example `#accommodation-3`), which search engines and link previews handle poorly | Use real page addresses with server-side routes |
-| No booking, reviews, or owner accounts (out of scope in the proposal) | Add booking inquiries, visitor reviews, and owner accounts in a future version |
+| No booking, reviews, or owner accounts (the proposal left these out) | Consider booking inquiries, visitor reviews, and owner accounts in a later release |
 | Each member has a separate local database, so changes made on one computer do not appear on another | Use one shared hosted database for all team members |
 
 ## 7. Appendix: Source Code, API Documentation, and Supporting Documents
 
-**A. Source code repository** https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2
+**A. Repository** https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2
 
-**B. API documentation** The API endpoints, request and response examples, and validation rules are in Section 4.2 of this document. They are implemented in [`server.js`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/server.js). There is no separate hosted API documentation (for example Swagger) yet.
+**B. API documentation** All eight API endpoints (`/api/health`, `/api/accommodations`, `/api/admin/login`, and others) are documented in Section 4.2, including methods, access levels, request and response examples, and error codes. Error responses are summarized in Section 3.4, and the database tables behind the API are described in Section 4.3. The implementation is in [`server.js`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/server.js).
 
-**C. Database schema** [`db/schema.sql`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/db/schema.sql) (tables, keys, and constraints). The 12 starting listings are in [`db/seed-data.json`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/db/seed-data.json), and [`scripts/setup.js`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/scripts/setup.js) loads them.
+**C. Database schema** [`db/schema.sql`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/db/schema.sql) (table definitions with their keys and constraints). The 12 starting listings are in [`db/seed-data.json`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/db/seed-data.json), and [`scripts/setup.js`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/scripts/setup.js) loads them.
 
-**D. Setup guide** [`README.md`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/README.md) (setup, troubleshooting, and the demo) and [`.env.example`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/.env.example) in the repository.
+**D. Setup guide** The repository's [`README.md`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/README.md) (setup, troubleshooting, and the demo) and [`.env.example`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/.env.example).
 
 **E. Automation** [`.github/workflows/pages.yml`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/.github/workflows/pages.yml) (publishes the GitHub Pages demo).
 
 **F. Live demo** https://dric0zz.github.io/WEBSYS-FINAL-PROJ-G-2/ (view-only demo mode). The full Express and database version runs on a team member's computer and is made reachable online with a Cloudflare Tunnel (Section 5.5B).
 
-**G. Other supporting documents**
+**G. Additional documents**
 
 - Project proposal: *Accommodation Directory for Antipolo, Rizal*, Group 2, ICS-01-304A, Institute of Computer Studies, Rizal Technological University. [`docs/GROUP-2_Project_Proposal.pdf`](https://github.com/dric0zZ/WEBSYS-FINAL-PROJ-G-2/blob/main/docs/GROUP-2_Project_Proposal.pdf)
 - System architecture: Section 2 of this document.
