@@ -179,3 +179,6 @@ The live demo has no server or database. All visitor features work. To try the a
 | The Cloudflare address stopped working | A quick tunnel gets a new address each time. Restart the tunnel command and use the new address. |
 | Too many login attempts, even for one person, through the tunnel | Add `TRUST_PROXY=1` to `.env` and restart `npm start`. |
 | "My location" does nothing | Allow location access in the browser, or type the starting point. |
+
+## Presentation Link
+https://drive.google.com/drive/folders/1pA7ORVIWfjYKddaBXxCdMXjQNQHAvwlF?usp=sharing
